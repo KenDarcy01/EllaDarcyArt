@@ -12,7 +12,8 @@ export const site = {
   // While true, the prices below are marked on the site as samples. Set to false once they are agreed.
   samplePrices: true,
   instagram: 'ellas_art___', // handle without the @
-  email: 'hello@elladarcy.art', // shown on the privacy page so customers can ask about their data
+  email: 'hello@elladarcy.art', // shown on invoices, and on the privacy page so customers can ask about their data
+  website: 'elladarcy.art', // shown at the foot of invoices
   photoRetention: '', // e.g. 'Photos are deleted three months after your portrait is posted.'
   turnaround: 'about a week', // e.g. '3 to 4 weeks'
   delivery: '', // e.g. 'Free delivery in Ireland, €10 elsewhere in Europe'

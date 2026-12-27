@@ -1,5 +1,7 @@
 import { supabase, PHOTO_BUCKET } from './supabase.js';
 import { el, euro } from './dom.js';
+import { describe } from './invoice.js';
+import { businessForm, invoiceActions, invoicePanel } from './invoice-panel.js';
 
 const STATUSES = {
   new: 'New',
@@ -16,8 +18,10 @@ const $ = (selector) => document.querySelector(selector);
 const say = (text) => { $('#message').textContent = text; };
 
 let orders = [];
+let invoices = [];
 let signedInAs = null;
 const cards = new Map(); // order id to its card, so typing and open photos survive updates
+const invoiceRows = new Map(); // invoice number to its row, for the same reason
 
 $('#filter').append(...Object.entries(FILTERS).map(([value, label]) => el('option', { value }, label)));
 $('#filter').addEventListener('change', show);
@@ -27,7 +31,11 @@ supabase.auth.onAuthStateChange((_event, session) => {
   if (email === signedInAs && email !== null) return; // a routine token refresh
   signedInAs = email;
   orders = [];
+  invoices = [];
   cards.clear();
+  invoiceRows.clear();
+  $('#business').replaceChildren();
+  $('#invoices').replaceChildren();
   $('#orders').replaceChildren();
   $('#board').hidden = true;
   $('#sign-in').hidden = Boolean(email);
@@ -64,18 +72,23 @@ async function start() {
     return say("Couldn't load orders. Reload the page to try again.");
   }
   if (!isAdmin) return say(`${signedInAs} doesn't have access to orders. Sign out and use another account, or ask for this one to be added.`);
+  $('#business').replaceChildren(businessForm());
   await load();
 }
 
 async function load() {
   const email = signedInAs;
-  const { data, error } = await supabase.from('eda_orders').select('*').order('created_at', { ascending: false });
+  const [{ data, error }, made] = await Promise.all([
+    supabase.from('eda_orders').select('*').order('created_at', { ascending: false }),
+    supabase.from('eda_invoices').select('*').order('number', { ascending: false }),
+  ]);
   if (email !== signedInAs) return;
-  if (error) {
-    console.error(error);
+  if (error || made.error) {
+    console.error(error ?? made.error);
     return say("Couldn't load the latest orders. Reload the page to try again.");
   }
   orders = data;
+  invoices = made.data;
   $('#board').hidden = false;
   show();
 }
@@ -98,7 +111,7 @@ function show() {
   const nodes = shown.map((order) => {
     if (!cards.has(order.id)) cards.set(order.id, makeCard(order));
     const card = cards.get(order.id);
-    card.refresh(order);
+    card.refresh(order, invoices.find((invoice) => invoice.order_id === order.id));
     return card.node;
   });
   // Only touch the page when the list itself changed, so a field being typed in keeps focus.
@@ -106,6 +119,26 @@ function show() {
   if (nodes.length !== list.children.length || nodes.some((node, i) => node !== list.children[i])) {
     list.replaceChildren(...nodes);
   }
+  showInvoices();
+}
+
+// Every invoice ever made, including those whose order has been deleted.
+function showInvoices() {
+  $('#all-invoices').hidden = invoices.length === 0;
+  const rows = invoices.map((invoice) => {
+    if (!invoiceRows.has(invoice.number)) {
+      const text = el('p', {});
+      const actions = invoiceActions();
+      invoiceRows.set(invoice.number, { text, actions, node: el('li', {}, text, actions.node) });
+    }
+    const row = invoiceRows.get(invoice.number);
+    const { number, total, summary } = describe(invoice);
+    row.text.textContent = `${number}, ${invoice.customer_name}, ${euro(total)}. ${summary}.`;
+    row.actions.refresh(invoice);
+    return row.node;
+  });
+  const list = $('#invoices');
+  if (rows.length !== list.children.length || rows.some((node, i) => node !== list.children[i])) list.replaceChildren(...rows);
 }
 
 async function listPhotos(orderId) {
@@ -128,6 +161,11 @@ function makeCard(order) {
   const save = (changes) => attempt(async () => {
     check(await supabase.from('eda_orders').update(changes).eq('id', order.id));
     Object.assign(orders.find(({ id }) => id === order.id) ?? {}, changes);
+    if (!('artist_notes' in changes) && invoices.some((invoice) => invoice.order_id === order.id)) {
+      // The database dates the invoice when a payment is ticked, so fetch it again.
+      const latest = check(await supabase.from('eda_invoices').select('*').eq('order_id', order.id).single());
+      invoices = invoices.map((invoice) => (invoice.order_id === order.id ? latest : invoice));
+    }
     show();
   });
 
@@ -142,6 +180,11 @@ function makeCard(order) {
 
   const notes = el('textarea', { rows: 2, value: order.artist_notes });
   notes.addEventListener('change', () => save({ artist_notes: notes.value }));
+
+  const invoicing = invoicePanel(order, (saved) => {
+    invoices = [saved, ...invoices.filter(({ number }) => number !== saved.number)].sort((a, b) => b.number - a.number);
+    show();
+  });
 
   const photos = el('div', { class: 'tracker-photos' });
   const photoButton = el('button', { class: 'quiet', type: 'button' },
@@ -202,17 +245,19 @@ function makeCard(order) {
     el('div', { class: 'paid' },
       el('label', { class: 'check' }, deposit, el('span', {}, 'Deposit paid')),
       el('label', { class: 'check' }, balance, el('span', {}, 'Balance paid'))),
+    invoicing.node,
     photoButton, photos,
     el('label', { class: 'field' }, el('span', { class: 'label' }, 'Your notes'), notes),
     problem, remove);
 
   return {
     node,
-    refresh(latest) {
+    refresh(latest, invoice) {
       status.value = latest.status;
       deposit.checked = latest.deposit_paid;
       balance.checked = latest.balance_paid;
       if (document.activeElement !== notes) notes.value = latest.artist_notes;
+      invoicing.refresh(invoice);
     },
   };
 }

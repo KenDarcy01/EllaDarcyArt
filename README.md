@@ -37,12 +37,26 @@ Set `preview: false` when the placeholders are gone.
 
 The look is "Sketchbook": dotted paper, pencil yellow `#F7C331`, graphite `#26262B`, eraser pink `#F49FB0`, headings in Shantell Sans and text in DM Sans. The logo files are in `brand/` as SVG, with the lettering already turned into shapes, so they look the same on any computer.
 
+## Invoices
+
+Each order in `/orders/` has a **Make invoice** button. It asks for the price, postage, deposit, date and a note, gives the
+invoice the next number (EA-1001 onwards) and makes a PDF to share or download. The artist sends it herself.
+
+- One invoice covers the whole order. It asks for the deposit first. After "Deposit paid" is ticked it asks for the
+  balance, and after "Balance paid" it becomes the receipt. Make a new PDF at each step.
+- Her legal name, address and bank details go in "Your details for invoices" at the bottom of `/orders/`. They are kept
+  in the database and must never be added to this repository, which is public.
+- Invoices stay under "All invoices" when an order is deleted, because tax records have to be kept.
+- They show no VAT. If she registers for VAT, the invoices need changing first.
+
+The fonts in `src/fonts` are DM Sans and Shantell Sans (SIL Open Font License), as whole files that a PDF can embed.
+
 ## Taking payment
 
 Create one [Stripe payment link](https://dashboard.stripe.com/payment-links) for each deposit amount and paste it into
 `depositLinks` in `src/config.js`. After ordering, the customer gets a button to pay the deposit. The order number is
 passed to Stripe as the client reference ID, so payments can be matched to orders. Where there is no link, the customer
-is told a payment link will follow. Tick "Deposit paid" and "Balance paid" in the tracker by hand.
+is told a payment link will follow. A link can also be put on the invoice, which shows it as a button. Tick "Deposit paid" and "Balance paid" in the tracker by hand.
 
 ## Good to know
 
@@ -54,4 +68,4 @@ is told a payment link will follow. Tick "Deposit paid" and "Balance paid" in th
 
     npm install
     npm run dev    # uses the real Supabase project, so delete any test orders
-    npm test       # checks who can read and write orders, without touching the real project
+    npm test       # checks access rules, invoices and PDFs, without touching the real project
