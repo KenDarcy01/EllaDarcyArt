@@ -7,7 +7,7 @@ export const site = {
   preview: true,
 
   artist: 'Ella Darcy',
-  instagram: '', // handle without the @
+  instagram: 'ellas_art___', // handle without the @
   email: '', // shown on the privacy page so customers can ask about their data
   photoRetention: '', // e.g. 'Photos are deleted three months after your portrait is posted.'
   turnaround: '', // e.g. '3 to 4 weeks'
