@@ -6,6 +6,14 @@ export function fillShared() {
   for (const node of document.querySelectorAll('[data-brand]')) node.textContent = site.name;
   for (const node of document.querySelectorAll('[data-artist]')) node.textContent = site.artist;
 
+  for (const node of document.querySelectorAll('[data-email]')) {
+    if (site.email) {
+      node.href = `mailto:${site.email}`;
+      node.textContent = site.email;
+    } else {
+      node.closest('p').remove();
+    }
+  }
   for (const node of document.querySelectorAll('[data-instagram]')) {
     if (site.instagram) {
       node.href = `https://www.instagram.com/${encodeURIComponent(site.instagram)}/`;
