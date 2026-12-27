@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Orders: Ella Darcy Art</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="wrap tracker">
+      <header class="tracker-head">
+        <h1>Orders</h1>
+        <button class="quiet" id="sign-out" hidden>Sign out</button>
+      </header>
+      <p id="message" role="status">Loading…</p>
+      <button class="button" id="sign-in" hidden>Sign in with Google</button>
+      <div id="board" hidden>
+        <div class="field filter">
+          <label for="filter">Show</label>
+          <select id="filter"></select>
+        </div>
+        <ul class="orders" id="orders"></ul>
+      </div>
+    </main>
+    <script type="module" src="/src/tracker.js"></script>
+  </body>
+</html>

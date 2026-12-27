@@ -1,0 +1,22 @@
+{
+  "name": "elladarcyart",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-elladarcyart",
+    "test": "firebase emulators:exec --only firestore --project demo-elladarcyart \"node --test\"",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource/young-serif": "^6.0.1",
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-tools": "^16.0.1",
+    "vite": "^8.4.6"
+  }
+}

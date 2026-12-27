@@ -1,0 +1,186 @@
+import { site, sizes, depositShare } from './config.js';
+import { el, euro } from './dom.js';
+import { placeholder } from './chrome.js';
+import { decode, preparePhoto, MAX_PHOTOS } from './photos.js';
+
+const $ = (selector) => document.querySelector(selector);
+let photos = [];
+
+export function startOrderForm() {
+  if (!site.ordersOpen) {
+    $('#order-area').replaceChildren(
+      el('p', { class: 'lede' }, 'Orders are closed for now. New places are announced on Instagram.'),
+    );
+    return;
+  }
+
+  $('#size-choices').append(
+    ...sizes.map((size, index) =>
+      el('label', { class: 'choice' },
+        el('input', { type: 'radio', name: 'size', value: size.id, checked: index === 0 }),
+        el('span', {}, el('strong', {}, size.name), el('small', {}, size.dimensions))),
+    ),
+  );
+  $('#pets').append(...Object.keys(sizes[0].prices).map((n) => el('option', { value: n }, n)));
+  $('#neededBy').min = localDate();
+
+  $('#size-choices').addEventListener('change', showTotal);
+  $('#pets').addEventListener('change', showTotal);
+  $('#photos').addEventListener('change', addPhotos);
+  $('#order-form').addEventListener('submit', submit);
+  showTotal();
+}
+
+function localDate() {
+  const now = new Date();
+  return new Date(now - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+function selection() {
+  const form = new FormData($('#order-form'));
+  const size = sizes.find(({ id }) => id === form.get('size'));
+  const pets = Number(form.get('pets'));
+  return { form, size, pets, price: size.prices[pets], depositLink: size.depositLinks[pets] };
+}
+
+const depositFor = (price) => Math.round(price * depositShare * 100) / 100;
+
+function showTotal() {
+  const { price } = selection();
+  $('#total').replaceChildren(
+    ...(price === null
+      ? [placeholder('Total and deposit show here once prices are added')]
+      : [el('strong', {}, euro(price)), ` in total. ${euro(depositFor(price))} deposit to book.`]),
+  );
+}
+
+async function addPhotos(event) {
+  const chosen = [...event.target.files];
+  event.target.value = ''; // so the same file can be picked again after removing it
+  const unreadable = [];
+  let tooMany = false;
+  for (const file of chosen) {
+    if (photos.length >= MAX_PHOTOS) { tooMany = true; break; }
+    try {
+      await decode(file);
+      if (photos.length < MAX_PHOTOS) photos.push({ file, url: URL.createObjectURL(file) });
+    } catch {
+      unreadable.push(file.name);
+    }
+  }
+  showPhotos();
+  if (unreadable.length) showError(`Couldn't open ${unreadable.join(', ')}. Try a JPEG or PNG photo.`, $('#photos'));
+  else if (tooMany) showError(`Only the first ${MAX_PHOTOS} photos were added.`, $('#photos'));
+  else clearError();
+}
+
+function showPhotos() {
+  $('#thumbs').replaceChildren(
+    ...photos.map((photo) => {
+      const remove = el('button', { type: 'button', 'aria-label': `Remove ${photo.file.name}` }, '×');
+      remove.addEventListener('click', () => {
+        URL.revokeObjectURL(photo.url);
+        photos = photos.filter((other) => other !== photo);
+        showPhotos();
+        $('#photos').focus();
+      });
+      return el('li', {}, el('img', { src: photo.url, alt: photo.file.name }), remove);
+    }),
+  );
+}
+
+// The message sits beside the field it's about, since the button can be a long scroll away.
+function showError(message, field) {
+  const box = $('#form-error');
+  if (field) field.closest('.field').append(box);
+  else $('#submit').before(box);
+  box.textContent = message;
+  box.hidden = false;
+  document.querySelectorAll('[aria-invalid]').forEach((node) => node.removeAttribute('aria-invalid'));
+  field?.setAttribute('aria-invalid', 'true');
+  field?.focus();
+}
+
+function clearError() {
+  $('#form-error').hidden = true;
+  document.querySelectorAll('[aria-invalid]').forEach((node) => node.removeAttribute('aria-invalid'));
+}
+
+function findProblem() {
+  const required = [
+    ['#petNames', "Add your pet's name."],
+    ['#name', 'Add your name.'],
+    ['#email', 'Add your email address.'],
+    ['#address', 'Add the delivery address.'],
+  ];
+  if (!$('#petNames').value.trim()) return required[0];
+  if (photos.length === 0) return ['#photos', 'Add at least one photo of your pet.'];
+  const missing = required.find(([selector]) => !$(selector).value.trim());
+  if (missing) return missing;
+  if (!$('#email').validity.valid) return ['#email', 'Check the email address. It should look like name@example.com.'];
+  if (!$('#neededBy').validity.valid) return ['#neededBy', 'Choose a date from today onwards.'];
+  return null;
+}
+
+async function submit(event) {
+  event.preventDefault();
+  const problem = findProblem();
+  if (problem) return showError(problem[1], $(problem[0]));
+  clearError();
+
+  const button = $('#submit');
+  button.disabled = true;
+  button.textContent = 'Sending your photos…';
+  try {
+    const choice = selection();
+    const text = (key) => choice.form.get(key).trim();
+    const order = {
+      name: text('name'),
+      email: text('email'),
+      contact: text('contact'),
+      address: text('address'),
+      size: choice.size.name,
+      pets: choice.pets,
+      petNames: text('petNames'),
+      price: choice.price,
+      neededBy: text('neededBy'),
+      notes: text('notes'),
+      mayShare: choice.form.has('mayShare'),
+    };
+    const images = [];
+    for (const { file } of photos) images.push(await preparePhoto(file));
+    const { sendOrder } = await import('./send-order.js');
+    const reference = await sendOrder(order, images);
+    showThanks(reference, order, choice);
+  } catch (error) {
+    console.error(error);
+    showError("Your order didn't send. Everything you typed is still here, so check your connection and try again.");
+    button.disabled = false;
+    button.textContent = 'Send order';
+  }
+}
+
+function showThanks(reference, order, { price, depositLink }) {
+  const parts = [
+    el('h3', { tabIndex: -1 }, 'Order sent. Thank you!'),
+    el('p', {}, 'Your order number is ', el('strong', { class: 'reference' }, reference), '. Take a screenshot or write it down.'),
+  ];
+  if (depositLink && price !== null) {
+    const url = new URL(depositLink);
+    url.searchParams.set('client_reference_id', reference);
+    url.searchParams.set('prefilled_email', order.email);
+    parts.push(
+      el('p', {}, `Pay the ${euro(depositFor(price))} deposit to book your place.`),
+      el('p', {}, el('a', { class: 'button', href: url.href }, `Pay ${euro(depositFor(price))} deposit`)),
+    );
+  } else {
+    parts.push(el('p', {}, `${site.artist} will be in touch at ${order.email} with a link to pay the deposit.`));
+  }
+  if (site.instagram) {
+    parts.push(el('p', {}, 'Any questions? ',
+      el('a', { href: `https://ig.me/m/${encodeURIComponent(site.instagram)}` }, 'Send a message on Instagram'),
+      ' with your order number.'));
+  }
+  $('#order-area').replaceChildren(el('div', { class: 'thanks' }, ...parts));
+  $('#order-area h3').focus();
+}
