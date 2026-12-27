@@ -1,4 +1,4 @@
-# Ella Darcy Art
+# Ella’s Art
 
 A one-page site for ordering pet portraits, linked from Instagram, plus a private order tracker.
 

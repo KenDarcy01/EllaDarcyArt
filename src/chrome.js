@@ -3,6 +3,7 @@ import { site } from './config.js';
 import { el } from './dom.js';
 
 export function fillShared() {
+  for (const node of document.querySelectorAll('[data-brand]')) node.textContent = site.name;
   for (const node of document.querySelectorAll('[data-artist]')) node.textContent = site.artist;
 
   for (const node of document.querySelectorAll('[data-instagram]')) {

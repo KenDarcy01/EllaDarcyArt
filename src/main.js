@@ -7,6 +7,7 @@ fillShared();
 showComparison();
 showGallery();
 showPrices();
+document.querySelector('#sample-note').hidden = !site.samplePrices;
 document.querySelector('#delivery').replaceChildren(site.delivery || placeholder('Delivery cost to add'));
 document.querySelector('#turnaround').replaceChildren(
   ...(site.turnaround ? [`Allow ${site.turnaround} from when the deposit is paid.`] : [placeholder('Turnaround time to add')]),

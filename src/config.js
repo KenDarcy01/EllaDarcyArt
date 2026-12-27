@@ -6,7 +6,11 @@ export const site = {
   // Set to false once the real details below are filled in.
   preview: true,
 
-  artist: 'Ella Darcy',
+  name: 'Ella’s Art', // the business name, shown in the header and footer
+  artist: 'Ella', // used in sentences, such as "Ella does the rest"
+
+  // While true, the prices below are marked on the site as samples. Set to false once they are agreed.
+  samplePrices: true,
   instagram: 'ellas_art___', // handle without the @
   email: '', // shown on the privacy page so customers can ask about their data
   photoRetention: '', // e.g. 'Photos are deleted three months after your portrait is posted.'
@@ -27,21 +31,21 @@ export const sizes = [
     id: 'a5',
     name: 'A5',
     dimensions: '15 × 21 cm',
-    prices: { 1: null, 2: null, 3: null },
+    prices: { 1: 60, 2: 80, 3: 100 },
     depositLinks: { 1: '', 2: '', 3: '' },
   },
   {
     id: 'a4',
     name: 'A4',
     dimensions: '21 × 30 cm',
-    prices: { 1: null, 2: null, 3: null },
+    prices: { 1: 90, 2: 120, 3: 150 },
     depositLinks: { 1: '', 2: '', 3: '' },
   },
   {
     id: 'a3',
     name: 'A3',
     dimensions: '30 × 42 cm',
-    prices: { 1: null, 2: null, 3: null },
+    prices: { 1: 140, 2: 190, 3: 240 },
     depositLinks: { 1: '', 2: '', 3: '' },
   },
 ];

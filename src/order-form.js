@@ -51,7 +51,8 @@ function showTotal() {
   $('#total').replaceChildren(
     ...(price === null
       ? [placeholder('Total and deposit show here once prices are added')]
-      : [el('strong', {}, euro(price)), ` in total. ${euro(depositFor(price))} deposit to book.`]),
+      : [el('strong', {}, euro(price)), ` in total. ${euro(depositFor(price))} deposit to book.`,
+        ...(site.samplePrices ? [' ', placeholder('Sample price')] : [])]),
   );
 }
 
