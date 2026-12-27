@@ -13,39 +13,28 @@ document.querySelector('#turnaround').replaceChildren(
 );
 startOrderForm();
 
+// A picture stuck to the page with a strip of tape.
+function taped(tag, file, alt, label, caption) {
+  return el(tag, { class: 'taped' },
+    el('div', { class: 'frame' },
+      file ? el('img', { src: `/gallery/${file}`, alt, loading: 'lazy' }) : el('div', { class: 'blank' }, el('span', {}, label))),
+    caption ? el('p', { class: 'caption' }, caption) : null);
+}
+
 function showComparison() {
-  const figure = document.querySelector('#compare');
-  const picture = (file, alt, label, kind) =>
-    file
-      ? el('img', { src: `/gallery/${file}`, alt, class: kind })
-      : el('div', { class: `${kind} blank` }, el('span', {}, label));
   const name = comparison.petName || 'the pet';
-  const slider = el('input', {
-    type: 'range', min: 0, max: 100, value: 50, 'aria-label': 'Slide between the photo and the finished portrait',
-  });
-  const frame = el(
-    'div',
-    { class: 'compare-frame' },
-    picture(comparison.photo, `Photo of ${name}`, 'Photo goes here', 'photo'),
-    picture(comparison.portrait, `Finished portrait of ${name}`, 'Portrait goes here', 'portrait'),
-    el('div', { class: 'compare-handle' }),
-    slider,
+  document.querySelector('#compare').prepend(
+    taped('div', comparison.photo, `Photo of ${name}`, 'Photo goes here', 'your photo'),
+    taped('div', comparison.portrait, `Finished portrait of ${name}`, 'Portrait goes here', 'the portrait'),
   );
-  slider.addEventListener('input', () => frame.style.setProperty('--split', `${slider.value}%`));
-  figure.append(frame, el('figcaption', {}, 'Slide to compare the photo and the portrait'));
 }
 
 function showGallery() {
   const list = document.querySelector('#gallery');
-  if (gallery.length === 0) {
-    list.append(...[1, 2, 3].map((n) => el('li', {}, el('div', { class: 'blank' }, el('span', {}, `Portrait ${n} goes here`)))));
-    return;
-  }
-  list.append(
-    ...gallery.map(({ file, alt, caption }) =>
-      el('li', {}, el('img', { src: `/gallery/${file}`, alt, loading: 'lazy' }), caption ? el('p', {}, caption) : null),
-    ),
-  );
+  const items = gallery.length
+    ? gallery.map(({ file, alt, caption }) => taped('li', file, alt, '', caption))
+    : [1, 2, 3, 4].map((n) => taped('li', '', '', `Portrait ${n} goes here`, ''));
+  list.append(...items);
 }
 
 function showPrices() {

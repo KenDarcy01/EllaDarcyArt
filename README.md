@@ -33,6 +33,10 @@ Every push to `main` is tested and then deployed by GitHub Actions.
 Prices, sizes, Instagram handle, gallery and "orders closed" are all in `src/config.js`. Pictures go in `public/gallery/`.
 Set `preview: false` when the placeholders are gone.
 
+## Logo and look
+
+The look is "Sketchbook": dotted paper, pencil yellow `#F7C331`, graphite `#26262B`, eraser pink `#F49FB0`, headings in Shantell Sans and text in DM Sans. The logo files are in `brand/` as SVG, with the lettering already turned into shapes, so they look the same on any computer.
+
 ## Taking payment
 
 Create one [Stripe payment link](https://dashboard.stripe.com/payment-links) for each deposit amount and paste it into

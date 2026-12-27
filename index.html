@@ -7,40 +7,51 @@
     <meta name="description" content="Hand-drawn portraits of your pet, made from your photos. See prices and order online." />
     <meta property="og:title" content="Hand-drawn pet portraits by Ella Darcy" />
     <meta property="og:description" content="Send a few photos and order a portrait of your pet." />
-    <meta name="theme-color" content="#f4b62f" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f7c331" />
+    <link rel="icon" href="/logo-mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:image" content="https://elladarcyart.web.app/og.png" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <header class="hero">
-      <div class="wrap hero-grid">
+    <header class="site-head wrap">
+      <a class="brand" href="/"><img src="/logo-mark.svg" alt="" width="56" height="56" /><span data-artist>Ella Darcy</span></a>
+      <nav aria-label="Sections">
+        <a class="nav-link" href="#portraits">Portraits</a>
+        <a class="nav-link" href="#prices">Prices</a>
+        <a class="nav-link" href="#how">How it works</a>
+        <a class="pill" href="#order">Order</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="wrap hero">
         <div class="hero-text">
-          <p class="wordmark"><span data-artist>Ella Darcy</span> Art</p>
-          <h1>Your pet, drawn by hand from your photos</h1>
+          <h1>Hand-drawn portraits of your pet</h1>
           <p class="lede">Send a few favourite pictures and choose a size. <span data-artist>Ella Darcy</span> does the rest.</p>
           <p class="actions">
             <a class="button" href="#order">Order a portrait</a>
             <a class="quiet" href="#prices">See prices</a>
           </p>
         </div>
-        <figure class="compare" id="compare"></figure>
-      </div>
-    </header>
+        <div class="compare" id="compare">
+          <svg class="compare-arrow" viewBox="0 0 80 40" width="90" height="45" aria-hidden="true"><path d="M6 30 C20 6 50 2 70 20 M70 20 L57 19 M70 20 L68 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </div>
+      </section>
 
-    <main>
-      <section class="wrap" aria-labelledby="gallery-title">
-        <h2 id="gallery-title">Finished portraits</h2>
+      <section class="wrap" id="portraits" aria-labelledby="gallery-title">
+        <h2 id="gallery-title" class="pink">Finished portraits</h2>
         <ul class="gallery" id="gallery"></ul>
-        <p>See more on Instagram: <a data-instagram href="https://www.instagram.com/">Instagram</a></p>
+        <p class="more">See more on Instagram: <a data-instagram href="https://www.instagram.com/">Instagram</a></p>
       </section>
 
       <section class="wrap" id="prices" aria-labelledby="prices-title">
         <h2 id="prices-title">Prices</h2>
-        <div class="table-scroll"><table class="prices" id="price-table"></table></div>
+        <div class="price-card"><div class="table-scroll"><table class="prices" id="price-table"></table></div></div>
         <p id="delivery"></p>
       </section>
 
-      <section class="how" aria-labelledby="how-title">
+      <section class="how" id="how" aria-labelledby="how-title">
         <div class="wrap">
           <h2 id="how-title">How it works</h2>
           <ol class="steps">
@@ -53,7 +64,10 @@
       </section>
 
       <section class="wrap order" id="order" aria-labelledby="order-title">
-        <h2 id="order-title">Order a portrait</h2>
+        <div class="order-head">
+          <img src="/logo-mark.svg" alt="" width="104" height="104" />
+          <h2 id="order-title">Order a portrait</h2>
+        </div>
         <div id="order-area">
           <form id="order-form" novalidate>
             <fieldset>

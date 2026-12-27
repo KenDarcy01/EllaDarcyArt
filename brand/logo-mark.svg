@@ -1,0 +1,13 @@
+<svg viewBox="-14 -30 228 228" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Ella Darcy Art</title>
+<rect x="63" y="-26" width="74" height="30" rx="11" fill="#F49FB0"/>
+<rect x="58" y="-10" width="84" height="22" fill="#C9CDD6"/>
+<path d="M58 -3 H142 M58 5 H142" stroke="#26262B" stroke-width="2" opacity=".35"/>
+<path d="M58 12 H142 V104 L112 172 H88 L58 104 Z" fill="#F3D9B1"/>
+<path d="M58 12 H142 V104 Q128 84 114 104 Q100 122 86 104 Q72 84 58 104 Z" fill="#F7C331"/>
+<path d="M114 12 H142 V104 Q128 84 114 104 Z" fill="#E0A91A"/>
+<path d="M60 16 C36 12 18 36 18 68 C18 94 28 110 40 108 C54 104 58 76 62 54 Z" fill="#26262B"/>
+<path d="M140 16 C164 12 182 36 182 68 C182 94 172 110 160 108 C146 104 142 76 138 54 Z" fill="#26262B"/>
+<circle cx="80" cy="66" r="7" fill="#26262B"/><circle cx="120" cy="66" r="7" fill="#26262B"/>
+<path d="M79 151 Q100 143 121 151 L108 184 Q100 194 92 184 Z" fill="#26262B"/>
+</svg>
