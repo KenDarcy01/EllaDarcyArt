@@ -1,33 +1,28 @@
-import * as firestore from 'firebase/firestore/lite';
-import { getDb } from './firebase.js';
-
-const { writeBatch, doc, Bytes, serverTimestamp } = firestore;
+import { supabase, PHOTO_BUCKET, photoPath } from './supabase.js';
 
 // No I, O, 0 or 1, which are easy to mix up when read aloud.
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-function newReference() {
+export function newReference() {
   const random = crypto.getRandomValues(new Uint8Array(8));
   return `ED-${Array.from(random, (n) => LETTERS[n % LETTERS.length]).join('')}`;
 }
 
-// The order and its photos are saved together: either all of it arrives or none of it.
-export async function sendOrder(order, images) {
-  const db = await getDb(firestore);
-  const reference = newReference();
-  const batch = writeBatch(db);
-  batch.set(doc(db, 'orders', reference), {
-    ...order,
-    photoCount: images.length,
-    createdAt: serverTimestamp(),
-    status: 'new',
-    depositPaid: false,
-    balancePaid: false,
-    artistNotes: '',
-  });
-  images.forEach((image, index) => {
-    batch.set(doc(db, 'orders', reference, 'photos', String(index)), { image: Bytes.fromUint8Array(image) });
-  });
-  await batch.commit();
-  return reference;
+export async function saveOrder(reference, order, photoCount) {
+  const { error } = await supabase.from('eda_orders').insert({ id: reference, ...order, photo_count: photoCount });
+  // A duplicate means an earlier try got through but its answer was lost on the way back.
+  if (error && error.code !== '23505') throw error;
+}
+
+// Safe to call again after a failure: photos that already arrived are skipped.
+export async function sendPhotos(reference, images) {
+  const results = await Promise.all(images.map(async (image, index) => {
+    const { error } = await supabase.storage
+      .from(PHOTO_BUCKET)
+      .upload(photoPath(reference, index), image, { contentType: 'image/jpeg' });
+    const alreadyThere = error && (String(error.statusCode) === '409' || /already exists/i.test(error.message));
+    return alreadyThere ? null : error;
+  }));
+  const failed = results.find(Boolean);
+  if (failed) throw failed;
 }

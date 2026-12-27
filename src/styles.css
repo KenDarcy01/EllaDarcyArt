@@ -98,7 +98,7 @@ legend { padding: 0; margin-bottom: 1.25rem; font: 1.35rem/1.2 var(--display); }
 .field > label, .label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
 .optional { color: var(--muted); font-weight: 400; }
 .hint { color: var(--muted); font-size: 0.9375rem; margin-bottom: 0.5rem; }
-input:not([type]), input[type='text'], input[type='email'], input[type='date'], select, textarea {
+input:not([type]), input[type='text'], input[type='email'], input[type='password'], input[type='date'], select, textarea {
   width: 100%; min-height: 3rem; padding: 0.65rem 0.8rem; border: 1px solid #7b8a82; border-radius: 0.4rem;
   background: #fff; color: inherit; font: inherit;
 }
@@ -138,6 +138,7 @@ footer p { margin: 0; }
 .tracker { padding-block: 1.5rem 4rem; }
 .tracker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .tracker-head h1 { font-size: 2.2rem; }
+#sign-in { max-width: 24rem; }
 .filter { max-width: 16rem; }
 .orders { display: grid; gap: 1.25rem; align-items: start; }
 .order-card { min-width: 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: 0.5rem; }

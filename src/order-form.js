@@ -5,6 +5,7 @@ import { decode, preparePhoto, MAX_PHOTOS } from './photos.js';
 
 const $ = (selector) => document.querySelector(selector);
 let photos = [];
+let pending = null; // the order being sent, kept so a retry finishes it instead of sending a second one
 
 export function startOrderForm() {
   if (!site.ordersOpen) {
@@ -124,40 +125,57 @@ function findProblem() {
 
 async function submit(event) {
   event.preventDefault();
-  const problem = findProblem();
-  if (problem) return showError(problem[1], $(problem[0]));
+  if (!pending?.saved) {
+    const problem = findProblem();
+    if (problem) return showError(problem[1], $(problem[0]));
+  }
   clearError();
 
   const button = $('#submit');
   button.disabled = true;
   button.textContent = 'Sending your photos…';
   try {
-    const choice = selection();
-    const text = (key) => choice.form.get(key).trim();
-    const order = {
-      name: text('name'),
-      email: text('email'),
-      contact: text('contact'),
-      address: text('address'),
-      size: choice.size.name,
-      pets: choice.pets,
-      petNames: text('petNames'),
-      price: choice.price,
-      neededBy: text('neededBy'),
-      notes: text('notes'),
-      mayShare: choice.form.has('mayShare'),
-    };
-    const images = [];
-    for (const { file } of photos) images.push(await preparePhoto(file));
-    const { sendOrder } = await import('./send-order.js');
-    const reference = await sendOrder(order, images);
-    showThanks(reference, order, choice);
+    const { newReference, saveOrder, sendPhotos } = await import('./send-order.js');
+    if (!pending?.saved) {
+      const choice = selection();
+      const images = [];
+      for (const { file } of photos) images.push(await preparePhoto(file));
+      pending = { reference: pending?.reference ?? newReference(), order: readOrder(choice), choice, images, saved: false };
+      await saveOrder(pending.reference, pending.order, images.length);
+      pending.saved = true;
+    }
+    await sendPhotos(pending.reference, pending.images);
+    showThanks(pending.reference, pending.order, pending.choice);
   } catch (error) {
     console.error(error);
-    showError("Your order didn't send. Everything you typed is still here, so check your connection and try again.");
     button.disabled = false;
-    button.textContent = 'Send order';
+    if (pending?.saved) {
+      // The order is in, so its details can no longer be edited here.
+      document.querySelectorAll('#order-form fieldset').forEach((group) => { group.disabled = true; });
+      button.textContent = 'Send photos again';
+      showError(`Your order ${pending.reference} was saved, but some photos didn't arrive. Check your connection and send them again.`);
+    } else {
+      button.textContent = 'Send order';
+      showError("Your order didn't send. Everything you typed is still here, so check your connection and try again.");
+    }
   }
+}
+
+function readOrder({ form, size, pets, price }) {
+  const text = (key) => form.get(key).trim();
+  return {
+    name: text('name'),
+    email: text('email'),
+    contact: text('contact'),
+    address: text('address'),
+    size: size.name,
+    pets,
+    pet_names: text('petNames'),
+    price,
+    needed_by: text('neededBy') || null,
+    notes: text('notes'),
+    may_share: form.has('mayShare'),
+  };
 }
 
 function showThanks(reference, order, { price, depositLink }) {

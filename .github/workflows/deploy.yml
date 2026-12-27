@@ -18,10 +18,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-java@v6 # the Firestore emulator needs Java 25
-        with:
-          distribution: temurin
-          java-version: 25
       - run: npm ci
       - run: npm run build
       - run: npm test
@@ -41,7 +37,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Deploy the site and security rules
+      - name: Deploy the site
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
@@ -52,4 +48,4 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
           trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
-          npx firebase deploy --only hosting,firestore:rules --non-interactive
+          npx firebase deploy --only hosting --non-interactive

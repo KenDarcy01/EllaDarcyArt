@@ -1,5 +1,5 @@
 export const MAX_PHOTOS = 5;
-const MAX_BYTES = 1_000_000; // must match firestore.rules
+const MAX_BYTES = 1_000_000; // must match the bucket limit in supabase/migrations
 const ATTEMPTS = [
   [2000, 0.85],
   [2000, 0.72],
@@ -8,13 +8,13 @@ const ATTEMPTS = [
   [1024, 0.6],
 ];
 
-// Shrinks a photo to fit in one Firestore document. Redrawing it also strips
+// Shrinks a photo so it uploads quickly on a phone. Redrawing it also strips
 // hidden details such as the location where it was taken.
 export async function preparePhoto(file) {
   const image = await decode(file);
   for (const [longestSide, quality] of ATTEMPTS) {
     const blob = await draw(image, longestSide, quality);
-    if (blob && blob.size <= MAX_BYTES) return new Uint8Array(await blob.arrayBuffer());
+    if (blob && blob.size <= MAX_BYTES) return blob;
   }
   throw new Error(`Could not shrink ${file.name}`);
 }

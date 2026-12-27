@@ -15,7 +15,17 @@
         <button class="quiet" id="sign-out" hidden>Sign out</button>
       </header>
       <p id="message" role="status">Loading…</p>
-      <button class="button" id="sign-in" hidden>Sign in with Google</button>
+      <form id="sign-in" hidden>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="button" type="submit">Sign in</button>
+      </form>
       <div id="board" hidden>
         <div class="field filter">
           <label for="filter">Show</label>
