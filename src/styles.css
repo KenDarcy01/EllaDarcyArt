@@ -123,7 +123,7 @@ legend { padding: 0 0.5rem; margin-left: -0.5rem; font-size: 1.45rem; }
 .field > label, .label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
 .optional { color: var(--muted); font-weight: 400; }
 .hint { color: var(--muted); font-size: 0.9375rem; margin-bottom: 0.5rem; }
-input:not([type]), input[type='text'], input[type='email'], input[type='password'], input[type='date'], select, textarea {
+input:not([type]), input[type='text'], input[type='email'], input[type='password'], input[type='date'], input[type='url'], select, textarea {
   width: 100%; min-height: 3rem; padding: 0.65rem 0.8rem; border: 2px solid var(--graphite); border-radius: 0.5rem;
   background: #fff; color: inherit; font: inherit;
 }
@@ -181,6 +181,20 @@ footer p { margin: 0; }
 .tracker-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
 .tracker-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .danger { color: var(--red); }
+.order-card .button { padding: 0.6rem 1.25rem; font-size: 1.1rem; }
+.invoice { margin: 0.25rem 0 1rem; padding-block: 1rem; border-block: 2px dashed var(--rule); }
+.invoice h3 { margin-bottom: 0.35rem; }
+.invoice p { margin-bottom: 0.5rem; }
+.invoice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.invoice form { margin-top: 1rem; }
+.amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; align-items: end; }
+.fold { margin-top: 1.75rem; padding: 0.9rem 1.25rem; border: 2.5px solid var(--graphite); border-radius: 8px 14px 6px 16px; background: #fff; }
+.fold summary { font: 800 1.3rem var(--hand); cursor: pointer; }
+.fold form { max-width: 32rem; margin-top: 1rem; }
+.fold form [role="status"] { margin: 1rem 0 0; }
+.fold li { padding-block: 0.9rem; border-bottom: 2px dashed var(--rule); }
+.fold li:last-child { border: 0; }
+.fold li p { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
 
 @media (min-width: 48rem) {
   .nav-link { display: inline; }

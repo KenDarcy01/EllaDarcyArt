@@ -34,7 +34,7 @@ before(async () => {
   await db.query('insert into public.eda_admins (user_id) values ($1)', [ADMIN]);
 });
 
-beforeEach(() => db.exec('delete from public.eda_orders; delete from storage.objects;'));
+beforeEach(() => db.exec('delete from public.eda_orders; delete from public.eda_invoices; delete from public.eda_business; delete from storage.objects;'));
 
 function as(role, uid, sql, params) {
   return db.transaction(async (tx) => {
@@ -128,4 +128,71 @@ test('an admin can read, track and delete orders, but not rewrite what the custo
   await refused(admin("update public.eda_orders set address = 'Elsewhere'"));
   assert.equal((await admin('delete from storage.objects')).affectedRows, 1);
   assert.equal((await admin('delete from public.eda_orders')).affectedRows, 1);
+});
+
+const details = (who, name = 'Test Seller') =>
+  who("insert into public.eda_business (legal_name, address) values ($1, '1 Test Street')", [name]);
+const invoice = (who, { id = ID, price = 90, postage = 8, deposit = 49, link = '' } = {}) =>
+  who('select * from public.eda_save_invoice($1, $2, $3, $4, $5, $6, $7)', [id, price, postage, deposit, '2027-01-11', 'Hi', link]);
+const stored = async () => (await admin('select * from public.eda_invoices order by number')).rows;
+
+test('only an admin can see or write invoices and business details', async () => {
+  await order();
+  await details(admin);
+  await invoice(admin);
+  for (const who of [visitor, outsider]) {
+    await refused(details(who));
+    await refused(invoice(who));
+  }
+  await refused(visitor('select * from public.eda_invoices'));
+  await refused(visitor('select * from public.eda_business'));
+  assert.equal((await outsider('select * from public.eda_invoices')).rows.length, 0);
+  assert.equal((await outsider('select * from public.eda_business')).rows.length, 0);
+  assert.equal((await outsider("update public.eda_business set legal_name = 'x'")).affectedRows, 0);
+  // Not even an admin can get around the numbering or lose a tax record.
+  await refused(admin('update public.eda_invoices set number = 5000'));
+  await refused(admin('delete from public.eda_invoices'));
+});
+
+test('invoices are numbered in order, and changing one keeps its number', async () => {
+  await details(admin);
+  await order();
+  await order(visitor, { id: 'ED-HGFEDCBA' });
+  await invoice(admin);
+  await refused(invoice(admin, { id: 'ED-HGFEDCBA', deposit: 98 }));
+  await invoice(admin, { id: 'ED-HGFEDCBA' });
+  await invoice(admin, { price: 100 });
+  assert.deepEqual((await stored()).map(({ number, price }) => [number, Number(price)]), [[1001, 100], [1002, 90]]);
+});
+
+test('an invoice needs an order, business details and a safe payment link', async () => {
+  await assert.rejects(invoice(admin), /no such order/);
+  await order();
+  await assert.rejects(invoice(admin), /business details missing/);
+  await details(admin);
+  await refused(invoice(admin, { link: 'javascript:alert(1)' }));
+  await refused(invoice(admin, { price: 0, postage: 10, deposit: 5 }));
+});
+
+test('ticking payments dates the invoice, and a paid invoice is final', async () => {
+  await order();
+  await details(admin);
+  await invoice(admin, { link: 'https://example.com/pay' });
+  await admin("update public.eda_orders set artist_notes = 'x', status = 'accepted'");
+  assert.equal((await stored())[0].pay_link, 'https://example.com/pay');
+
+  await admin('update public.eda_orders set deposit_paid = true');
+  let [row] = await stored();
+  assert.ok(row.deposit_paid_on);
+  assert.equal(row.balance_paid_on, null);
+  assert.equal(row.pay_link, '');
+
+  await invoice(admin, { price: 100, deposit: 10 });
+  [row] = await stored();
+  assert.deepEqual([Number(row.price), Number(row.deposit)], [100, 49]);
+
+  await admin('update public.eda_orders set balance_paid = true');
+  await assert.rejects(invoice(admin), /already paid/);
+  await admin('delete from public.eda_orders');
+  assert.equal((await stored()).length, 1);
 });
