@@ -2,7 +2,7 @@ import { supabase, PHOTO_BUCKET } from './supabase.js';
 import { el, euro } from './dom.js';
 import { describe } from './invoice.js';
 import { photosDue, KEEP_PHOTOS_MONTHS } from './retention.js';
-import { businessForm, invoiceActions, invoicePanel } from './invoice-panel.js';
+import { businessForm, invoiceActions, invoicePanel, preparePdf } from './invoice-panel.js';
 
 const STATUSES = {
   new: 'New',
@@ -75,6 +75,7 @@ async function start() {
   if (!isAdmin) return say(`${signedInAs} doesn't have access to orders. Sign out and use another account, or ask for this one to be added.`);
   $('#business').replaceChildren(businessForm());
   await load();
+  preparePdf();
 }
 
 async function load() {

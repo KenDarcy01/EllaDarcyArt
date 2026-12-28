@@ -20,6 +20,11 @@ function daysFromNow(days) {
   return [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
 
+// Each deploy replaces the site's files, so a page left open can't fetch the PDF code
+// afterwards. Fetching it as soon as orders are shown keeps such a page working.
+export const preparePdf = () => import('./invoice-files.js').then(({ prepare }) => prepare())
+  .catch((error) => console.warn('The PDF files will be fetched again when needed.', error));
+
 function problemLine() {
   const node = el('p', { class: 'form-error', role: 'alert', hidden: true });
   return {
@@ -66,7 +71,10 @@ export function invoiceActions() {
       make.hidden = true;
     } catch (error) {
       console.error(error);
-      problem.show("Couldn't make the PDF. Check your connection and try again.");
+      problem.show("Couldn't make the PDF. Reload the page and try again.");
+      const reload = el('button', { class: 'quiet', type: 'button' }, 'Reload page');
+      reload.addEventListener('click', () => location.reload());
+      problem.node.append(' ', reload);
     } finally {
       make.disabled = false;
       make.textContent = 'Make PDF';

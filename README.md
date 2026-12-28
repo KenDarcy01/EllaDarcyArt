@@ -28,7 +28,8 @@ Customers can send an order but never read one. Only users listed in `eda_admins
 For deploys, create a service account key with the *Firebase Admin* and *Service Usage Consumer* roles and save the
 whole JSON file as a repository Actions secret named `FIREBASE_SERVICE_ACCOUNT`. Never commit the file: this repository is public.
 
-Every push to `main` is tested and then deployed by GitHub Actions.
+Every push to `main` is tested and then deployed by GitHub Actions. Browsers check for a new version of each page every
+time it is opened (`no-cache` in `firebase.json`), because the files an old page points to are gone after a deploy.
 
 ## Changing the site
 
