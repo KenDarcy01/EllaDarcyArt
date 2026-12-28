@@ -180,8 +180,16 @@ footer p { margin: 0; }
 .order-card dl { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.4rem 0.75rem; margin: 1rem 0; }
 .order-card dt { color: var(--muted); font-size: 0.9375rem; }
 .order-card dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.tracker-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-.tracker-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo-area { margin: 0.9rem 0; }
+.photo-area .hint { margin: 0.4rem 0 0; }
+.order-photos { display: grid; gap: 0.5rem; }
+.order-photos.of-2 { grid-template-columns: repeat(2, 1fr); }
+.order-photos.of-3 { grid-template-columns: repeat(3, 1fr); }
+.photo { display: block; aspect-ratio: 1; overflow: hidden; border: 2px solid var(--graphite); border-radius: 0.4rem; background: var(--tint); }
+.of-1 .photo { aspect-ratio: 4 / 3; }
+.small .order-photos { display: flex; flex-wrap: wrap; }
+.small .photo { width: 6.5rem; aspect-ratio: 1; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .danger { color: var(--red); }
 .tidy { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 2px dashed var(--rule); border-radius: 0.5rem; }
 .tidy p { margin: 0; }
@@ -201,6 +209,7 @@ footer p { margin: 0; }
 .timeline .later h3 { color: var(--muted); }
 .timeline h3 small { color: var(--muted); font-weight: 400; font-size: 0.9375rem; white-space: nowrap; }
 .timeline .now h3 { font-size: 1.35rem; }
+.step-body dl { grid-template-columns: 6rem 1fr; }
 .step-body { margin-top: 0.4rem; }
 .step-body > p { margin-bottom: 0.75rem; overflow-wrap: anywhere; }
 .send p { margin-bottom: 0.75rem; }

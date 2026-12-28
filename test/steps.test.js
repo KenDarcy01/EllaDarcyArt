@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { finish, reopened, timeline } from '../src/steps.js';
 
-const fresh = { status: 'new', deposit_paid: false, balance_paid: false, balance_asked: false, created_at: '2026-12-28T10:00:00Z', done_at: null };
+const fresh = { status: 'new', details_checked: false, deposit_paid: false, balance_paid: false, balance_asked: false, created_at: '2026-12-28T10:00:00Z', done_at: null };
 const invoice = { number: 1001, issued_on: '2026-12-28', price: 90, postage: 8, deposit: 49, deposit_paid_on: null, balance_paid_on: null, cancelled: false };
 
 // What the database does to an invoice when its order is saved.
@@ -23,15 +23,17 @@ function walk(bill) {
 }
 
 test('an order goes through every step once, and each can be undone', () => {
-  assert.deepEqual(walk(invoice), ['confirm', 'deposit', 'paint', 'ask', 'balance', 'post']);
+  assert.deepEqual(walk(invoice), ['received', 'confirm', 'deposit', 'paint', 'ask', 'balance', 'post']);
 });
 
 test('without a deposit it is paid before painting', () => {
-  assert.deepEqual(walk({ ...invoice, deposit: 0 }), ['confirm', 'balance', 'paint', 'post']);
+  assert.deepEqual(walk({ ...invoice, deposit: 0 }), ['received', 'confirm', 'balance', 'paint', 'post']);
 });
 
-test('an order without an invoice is on the price step and cannot go back', () => {
-  assert.deepEqual([timeline(fresh).current, timeline(fresh).undo], ['confirm', null]);
+test('a new order waits to be checked, then for its invoice', () => {
+  assert.deepEqual([timeline(fresh).current, timeline(fresh).undo], ['received', null]);
+  assert.equal(timeline(fresh, invoice).current, 'received');
+  assert.equal(timeline({ ...fresh, details_checked: true }).current, 'confirm');
   assert.equal(timeline({ ...fresh, status: 'accepted' }).current, 'confirm');
 });
 

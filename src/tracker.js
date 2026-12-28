@@ -13,7 +13,7 @@ const say = (text) => { $('#message').textContent = text; };
 let orders = [];
 let invoices = [];
 let signedInAs = null;
-const cards = new Map(); // order id to its card, so typing and open photos survive updates
+const cards = new Map(); // order id to its card, so typing and loaded photos survive updates
 const invoiceRows = new Map(); // invoice number to its row, for the same reason
 
 $('#filter').append(...Object.entries(FILTERS).map(([value, label]) => el('option', { value }, label)));

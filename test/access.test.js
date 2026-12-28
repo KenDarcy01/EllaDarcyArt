@@ -95,7 +95,7 @@ test('nobody can see the admin list or add themselves to it', async () => {
 test('bad orders are refused', async () => {
   const bad = [
     { id: 'anything' }, { email: 'nope' }, { name: '' }, { pets: 0 }, { price: -5 }, { photo_count: 6 },
-    { notes: 'x'.repeat(2001) }, { deposit_paid: true }, { balance_asked: true }, { status: 'finished' }, { created_at: '2020-01-01' },
+    { notes: 'x'.repeat(2001) }, { deposit_paid: true }, { balance_asked: true }, { details_checked: true }, { status: 'finished' }, { created_at: '2020-01-01' },
   ];
   for (const changes of bad) await refused(order(visitor, changes));
   await order();
@@ -124,7 +124,7 @@ test('an admin can read, track and delete orders, but not rewrite what the custo
   await upload(visitor, `${ID}/0.jpg`);
   assert.equal((await admin('select * from public.eda_orders')).rows.length, 1);
   assert.equal((await admin('select * from storage.objects')).rows.length, 1);
-  assert.equal((await admin("update public.eda_orders set status = 'drawing', deposit_paid = true, balance_asked = true")).affectedRows, 1);
+  assert.equal((await admin("update public.eda_orders set status = 'drawing', details_checked = true, deposit_paid = true, balance_asked = true")).affectedRows, 1);
   await refused(admin("update public.eda_orders set address = 'Elsewhere'"));
   assert.equal((await admin('delete from storage.objects')).affectedRows, 1);
   assert.equal((await admin('delete from public.eda_orders')).affectedRows, 1);

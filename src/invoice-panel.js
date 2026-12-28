@@ -75,6 +75,22 @@ export function pdfButton(invoice, label) {
   return el('span', {}, button, problem.node);
 }
 
+// An email address with a button to copy it
+export function copyable(address) {
+  const copy = el('button', { class: 'quiet', type: 'button' }, 'Copy');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      copy.textContent = 'Copied';
+    } catch (error) {
+      console.error(error);
+      copy.textContent = 'Press and hold the address to copy it';
+    }
+    setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+  });
+  return [el('strong', {}, address), ' ', copy];
+}
+
 // Hands over the PDF for the artist to send from her own email: the share sheet on a
 // phone, a download on a computer. With onSent, it then asks whether it was sent.
 export function sendButton(invoice, what, { onSent, quiet = false } = {}) {
@@ -111,20 +127,8 @@ export function sendButton(invoice, what, { onSent, quiet = false } = {}) {
   });
   sent.addEventListener('click', () => onSent());
 
-  const copy = el('button', { class: 'quiet', type: 'button' }, 'Copy');
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(invoice.customer_email);
-      copy.textContent = 'Copied';
-      setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
-    } catch (error) {
-      console.error(error);
-      problem.show("Couldn't copy the address. Press and hold it to copy it instead.");
-    }
-  });
-
   return el('div', { class: 'send' },
-    ...(quiet ? [] : [el('p', { class: 'send-to' }, 'Email it to ', el('strong', {}, invoice.customer_email), ' ', copy)]),
+    ...(quiet ? [] : [el('p', {}, 'Email it to ', ...copyable(invoice.customer_email))]),
     question, el('div', { class: 'step-actions' }, sent, send), problem.node);
 }
 
