@@ -6,7 +6,7 @@ import { businessForm, invoiceActions, invoicePanel } from './invoice-panel.js';
 const STATUSES = {
   new: 'New',
   accepted: 'Accepted',
-  drawing: 'Drawing',
+  drawing: 'Painting', // the saved value stays 'drawing'
   finished: 'Finished',
   posted: 'Posted',
   cancelled: 'Cancelled',

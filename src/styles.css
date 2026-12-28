@@ -132,8 +132,9 @@ textarea { resize: vertical; }
 input[type='file'] { max-width: 100%; font: inherit; font-size: 1rem; }
 input[type='file']::file-selector-button { margin-right: 0.75rem; padding: 0.6rem 1rem; border: 2px solid var(--graphite); border-radius: 0.5rem; background: #fff; color: var(--graphite); font: inherit; font-weight: 700; cursor: pointer; }
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-.choice { position: relative; padding: 0.7rem 0.8rem; border: 2px solid var(--graphite); border-radius: 0.5rem; cursor: pointer; }
-.choice strong { font: 800 1.25rem var(--hand); }
+.choice { position: relative; padding: 0.7rem 0.55rem; border: 2px solid var(--graphite); border-radius: 0.5rem; cursor: pointer; }
+.choice strong { font: 800 1.2rem var(--hand); }
+.choice small { font-size: 0.8125rem; }
 .choice input { position: absolute; opacity: 0; }
 .choice:has(:checked) { background: var(--pencil); box-shadow: 3px 3px 0 var(--graphite); }
 .choice:has(:checked) small { color: var(--graphite); }

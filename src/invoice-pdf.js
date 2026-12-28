@@ -133,7 +133,7 @@ export async function drawInvoice(invoice, files) {
   const top = bottom + 34;
   const inside = [LEFT + 24, RIGHT - 24];
   const size = sizes.find(({ name }) => name === invoice.size);
-  const item = fit(`Hand-drawn pet portrait of ${invoice.pet_names}`, bold, 500, [[16, 2], [13, 3]]);
+  const item = fit(`Hand-painted pet portrait of ${invoice.pet_names}`, bold, 500, [[16, 2], [13, 3]]);
   const itemLines = item.lines.length;
   const paidOn = (day, otherwise) => (day ? `, paid ${longDate(day)}` : ` ${otherwise}`);
   const sums = [['Total', info.total, bold]];

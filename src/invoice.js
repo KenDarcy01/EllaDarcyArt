@@ -39,14 +39,14 @@ export function describe(invoice) {
 }
 
 export const defaultNote = (petNames) =>
-  `Thank you for your order! I can’t wait to draw ${petNames}.`.slice(0, 300);
+  `Thank you for your order! I can’t wait to paint ${petNames}.`.slice(0, 300);
 
 // The words above the artist's name on the PDF. Her own note is always kept; only
 // the ready-made one moves on once the deposit is paid.
 export function noteFor(invoice) {
   const { stage, deposit } = describe(invoice);
   if (stage === 'cancelled') return '';
-  if (stage === 'paid') return `Thank you! I hope you love your portrait of ${invoice.pet_names} as much as I loved drawing it.`;
+  if (stage === 'paid') return `Thank you! I hope you love your portrait of ${invoice.pet_names} as much as I loved painting it.`;
   if (stage === 'balance' && deposit > 0) {
     return invoice.note === defaultNote(invoice.pet_names)
       ? `Your portrait of ${invoice.pet_names} is finished! I’ll post it as soon as the balance is paid.` : invoice.note;
@@ -61,12 +61,12 @@ export function emailDraft(invoice) {
   const { number, stage, due, balance, deposit, dueLabel } = describe(invoice);
   const lines = {
     deposit: [
-      `Thank you for your order! I'd love to draw ${invoice.pet_names}.`,
+      `Thank you for your order! I'd love to paint ${invoice.pet_names}.`,
       ...(invoice.ready_on ? [`It should be ready around ${longDate(invoice.ready_on)}.`] : []),
       `Your invoice is attached. The ${money(deposit)} deposit books your place, and the other ${money(balance)} is due when the portrait is finished.`,
     ],
     balance: [
-      ...(deposit > 0 ? [`Your portrait of ${invoice.pet_names} is finished!`] : [`Thank you for your order! I'd love to draw ${invoice.pet_names}.`]),
+      ...(deposit > 0 ? [`Your portrait of ${invoice.pet_names} is finished!`] : [`Thank you for your order! I'd love to paint ${invoice.pet_names}.`]),
       `Your invoice is attached. The ${dueLabel} is ${money(due)}, and I'll post the portrait once it's paid.`,
     ],
     paid: [`Thank you! Your payment has arrived and your receipt is attached.`],
