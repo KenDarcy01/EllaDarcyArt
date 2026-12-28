@@ -47,6 +47,9 @@ confirm the price, get the deposit, paint, ask for the balance, get the balance,
 `src/steps.js` from what is saved on the order and its invoice. "More options" on an order goes back a step, changes the
 invoice, or cancels or deletes the order.
 
+The page can be added to a phone's home screen (`public/orders/app.webmanifest`, for `/orders/` only). It has no service
+worker on purpose, so nothing about customers is stored for offline use and an update can't leave old files behind.
+
 - One numbered invoice (EA-1001 onwards) covers the whole order. It asks for the deposit, then the balance, and becomes
   the receipt once both are paid. With a deposit of 0 it asks for one payment, before painting.
 - The artist shares or downloads the PDF and emails it herself. Nothing is sent automatically.
