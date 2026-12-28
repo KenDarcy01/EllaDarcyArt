@@ -58,14 +58,14 @@ When an order comes in, the order form calls the `eda-order-alert` function in S
 size, with a link to `/orders/`. It leaves out the customer's name, email and address. Customers are never emailed
 automatically.
 
-It does nothing until it has a key for [Resend](https://resend.com), the service that sends the email:
+It sends through [Resend](https://resend.com), using the account this Supabase project already has for another app: the
+`RESEND_API_KEY` secret, and a sender address on that account's existing domain (`INBOUND_EMAIL_DOMAIN`). The function only
+reads those secrets. If Resend refuses an email, the reason is in the function's logs in Supabase.
 
-1. In Resend, add the domain elladarcy.art and add the DNS records it shows.
-2. Create an API key there with "Sending access" only.
-3. In Supabase, open Edge Functions, then Secrets, and add it as `EDA_RESEND_API_KEY`. Never put it in this repository.
-
-Optional secrets: `EDA_ALERT_TO` (who gets the email), `EDA_ALERT_FROM` (who it is from) and `EDA_TRACKER_URL` (the link
-in it, worth changing once the site is on its own domain).
+Optional secrets, set under Edge Functions, then Secrets (never in this repository): `EDA_ALERT_FROM` (who the email is
+from, for example `Ella's Art orders <orders@elladarcy.art>` once elladarcy.art is verified in Resend), `EDA_ALERT_TO` (who
+gets it), `EDA_TRACKER_URL` (the link in it, worth changing once the site is on its own domain) and `EDA_RESEND_API_KEY` (a
+separate key just for this).
 
 ## Customers' photos
 

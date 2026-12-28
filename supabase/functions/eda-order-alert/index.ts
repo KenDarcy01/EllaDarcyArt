@@ -3,7 +3,13 @@
 //
 // Anyone can call it, so it trusts nothing but the order number: the order is
 // read from the database, it has to be less than an hour old, and each order
-// is announced once. Until EDA_RESEND_API_KEY is set it does nothing.
+// is announced once.
+//
+// It sends through the Resend account this Supabase project already uses for
+// another app (the RESEND_API_KEY secret), from an address on the domain that
+// account already has (INBOUND_EMAIL_DOMAIN). To use a different key or sender,
+// set EDA_RESEND_API_KEY or EDA_ALERT_FROM; those win. It only reads the shared
+// secrets and never changes them.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { alertEmail, ORDER_ID } from './message.js';
 
@@ -30,7 +36,9 @@ Deno.serve(async (request: Request) => {
   const { id } = await request.json().catch(() => ({}));
   if (typeof id !== 'string' || !ORDER_ID.test(id)) return answer({ error: 'Not an order number' }, 400);
 
-  const resendKey = Deno.env.get('EDA_RESEND_API_KEY');
+  const resendKey = Deno.env.get('EDA_RESEND_API_KEY') ?? Deno.env.get('RESEND_API_KEY');
+  const sharedDomain = Deno.env.get('INBOUND_EMAIL_DOMAIN')?.trim().toLowerCase();
+  const from = Deno.env.get('EDA_ALERT_FROM') ?? `Ella’s Art orders <orders@${sharedDomain || 'elladarcy.art'}>`;
   if (!resendKey) return answer({ sent: false, reason: 'not set up' });
 
   const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', secretKey(), { auth: { persistSession: false } });
@@ -52,7 +60,7 @@ Deno.serve(async (request: Request) => {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
     body: JSON.stringify(alertEmail(order, {
       to: Deno.env.get('EDA_ALERT_TO') ?? 'orders@elladarcy.art',
-      from: Deno.env.get('EDA_ALERT_FROM') ?? 'Ella’s Art orders <orders@elladarcy.art>',
+      from,
       trackerUrl: Deno.env.get('EDA_TRACKER_URL') ?? 'https://elladarcyart.web.app/orders/',
     })),
   }).catch((problem) => problem);
