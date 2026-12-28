@@ -17,7 +17,11 @@ async function load() {
   return Object.fromEntries(entries);
 }
 
-export async function makeInvoiceFile(invoice) {
+export function prepare() {
   files ??= load().catch((error) => { files = undefined; throw error; });
-  return new File([await drawInvoice(invoice, await files)], describe(invoice).fileName, { type: 'application/pdf' });
+  return files;
+}
+
+export async function makeInvoiceFile(invoice) {
+  return new File([await drawInvoice(invoice, await prepare())], describe(invoice).fileName, { type: 'application/pdf' });
 }
