@@ -4,7 +4,7 @@
 export const site = {
   // While true, a banner says this is a preview and search engines are asked to skip it.
   // Set to false once the real details below are filled in.
-  preview: true,
+  preview: false,
 
   name: 'Ella’s Art', // the business name, shown in the header and footer
   artist: 'Ella', // used in sentences, such as "Ella does the rest"
@@ -25,7 +25,8 @@ export const site = {
 export const depositShare = 0.5;
 
 // prices: euro, by number of pets in the portrait.
-// depositLinks: Stripe payment links for the deposit on each price, also by number of pets.
+// depositLinks: optional card payment links for the deposit on each price, also by number of pets.
+// Leave them empty when customers pay from the details on their invoice.
 // See "Taking payment" in README.md.
 export const sizes = [
   {

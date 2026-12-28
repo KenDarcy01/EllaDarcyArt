@@ -33,7 +33,7 @@ Every push to `main` is tested and then deployed by GitHub Actions.
 ## Changing the site
 
 Prices, sizes, Instagram handle, gallery and "orders closed" are all in `src/config.js`. Pictures go in `public/gallery/`.
-Set `preview: false` when the placeholders are gone.
+`preview: true` puts a preview banner on the site and asks search engines to skip it. It is off now.
 
 ## Logo and look
 
@@ -77,10 +77,13 @@ also deletes its photos.
 
 ## Taking payment
 
-Create one [Stripe payment link](https://dashboard.stripe.com/payment-links) for each deposit amount and paste it into
-`depositLinks` in `src/config.js`. After ordering, the customer gets a button to pay the deposit. The order number is
-passed to Stripe as the client reference ID, so payments can be matched to orders. Where there is no link, the customer
-is told a payment link will follow. A link can also be put on the invoice, which shows it as a button. Tick "Deposit paid" and "Balance paid" in the tracker by hand.
+Customers pay from the payment details on their invoice: half as a deposit, the rest once they have seen the finished
+portrait. The site itself takes no payments. Tick "Deposit paid" and "Balance paid" in the tracker by hand.
+
+Card payments are optional and not set up. To add them, create a payment link (for example a
+[Stripe payment link](https://dashboard.stripe.com/payment-links)) for each deposit amount and paste it into `depositLinks`
+in `src/config.js`: the customer then gets a button to pay the deposit straight after ordering, with the order number
+passed along as the client reference ID. A link can also be put on a single invoice, which shows it as a button.
 
 ## Good to know
 

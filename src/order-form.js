@@ -51,7 +51,7 @@ function showTotal() {
   $('#total').replaceChildren(
     ...(price === null
       ? [placeholder('Total and deposit show here once prices are added')]
-      : [el('strong', {}, euro(price)), ` in total. ${euro(depositFor(price))} deposit to book.`,
+      : [el('strong', {}, euro(price)), ' plus delivery. Half is paid as a deposit to book.',
         ...(site.samplePrices ? [' ', placeholder('Sample price')] : [])]),
   );
 }
@@ -196,7 +196,7 @@ function showThanks(reference, order, { price, depositLink }) {
       el('p', {}, el('a', { class: 'button', href: url.href }, `Pay ${euro(depositFor(price))} deposit`)),
     );
   } else {
-    parts.push(el('p', {}, `${site.artist} will be in touch at ${order.email} with a link to pay the deposit.`));
+    parts.push(el('p', {}, `${site.artist} will email you at ${order.email} to confirm your order, with an invoice for the deposit.`));
   }
   if (site.instagram) {
     parts.push(el('p', {}, 'Any questions? ',
