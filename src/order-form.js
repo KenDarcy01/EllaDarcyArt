@@ -136,7 +136,7 @@ async function submit(event) {
   button.disabled = true;
   button.textContent = 'Sending your photos…';
   try {
-    const { newReference, saveOrder, sendPhotos } = await import('./send-order.js');
+    const { newReference, saveOrder, sendPhotos, announceOrder } = await import('./send-order.js');
     if (!pending?.saved) {
       const choice = selection();
       const images = [];
@@ -146,12 +146,15 @@ async function submit(event) {
       pending.saved = true;
     }
     await sendPhotos(pending.reference, pending.images);
+    announceOrder(pending.reference);
     showThanks(pending.reference, pending.order, pending.choice);
   } catch (error) {
     console.error(error);
     button.disabled = false;
     if (pending?.saved) {
-      // The order is in, so its details can no longer be edited here.
+      // The order is in, so tell Ella even if the customer gives up on the photos.
+      import('./send-order.js').then(({ announceOrder }) => announceOrder(pending.reference), console.error);
+      // Its details can no longer be edited here.
       document.querySelectorAll('#order-form fieldset').forEach((group) => { group.disabled = true; });
       button.textContent = 'Send photos again';
       showError(`Your order ${pending.reference} was saved, but some photos didn't arrive. Check your connection and send them again.`);

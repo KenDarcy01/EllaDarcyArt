@@ -196,3 +196,23 @@ test('ticking payments dates the invoice, and a paid invoice is final', async ()
   await admin('delete from public.eda_orders');
   assert.equal((await stored()).length, 1);
 });
+
+test('the site keeps its own dates on an order, and nobody else can set them', async () => {
+  await refused(order(visitor, { alerted_at: '2027-01-01' }));
+  await refused(order(visitor, { done_at: '2027-01-01' }));
+  await order();
+  await refused(admin("update public.eda_orders set alerted_at = now()"));
+  await refused(admin("update public.eda_orders set done_at = now() - interval '1 year'"));
+
+  const doneAt = async () => (await admin('select done_at from public.eda_orders')).rows[0].done_at;
+  assert.equal(await doneAt(), null);
+  await admin("update public.eda_orders set status = 'drawing'");
+  assert.equal(await doneAt(), null);
+  await admin("update public.eda_orders set status = 'posted'");
+  const first = await doneAt();
+  assert.ok(first instanceof Date);
+  await admin("update public.eda_orders set status = 'cancelled'");
+  assert.deepEqual(await doneAt(), first, 'moving between finished states keeps the first date');
+  await admin("update public.eda_orders set status = 'finished'");
+  assert.equal(await doneAt(), null, 'reopening an order clears the date');
+});

@@ -51,6 +51,28 @@ invoice the next number (EA-1001 onwards) and makes a PDF to share or download. 
 
 The fonts in `src/fonts` are DM Sans and Shantell Sans (SIL Open Font License), as whole files that a PDF can embed.
 
+## New order emails
+
+When an order comes in, the order form calls the `eda-order-alert` function in Supabase (its code is in
+`supabase/functions/eda-order-alert/`), which emails orders@elladarcy.art. The email gives the order number, pet names and
+size, with a link to `/orders/`. It leaves out the customer's name, email and address. Customers are never emailed
+automatically.
+
+It does nothing until it has a key for [Resend](https://resend.com), the service that sends the email:
+
+1. In Resend, add the domain elladarcy.art and add the DNS records it shows.
+2. Create an API key there with "Sending access" only.
+3. In Supabase, open Edge Functions, then Secrets, and add it as `EDA_RESEND_API_KEY`. Never put it in this repository.
+
+Optional secrets: `EDA_ALERT_TO` (who gets the email), `EDA_ALERT_FROM` (who it is from) and `EDA_TRACKER_URL` (the link
+in it, worth changing once the site is on its own domain).
+
+## Customers' photos
+
+The privacy page says pet photos are deleted three months after an order is finished. When an order has been "Posted" or
+"Cancelled" for three months, its card in `/orders/` shows a reminder with a **Delete photos** button. Deleting an order
+also deletes its photos.
+
 ## Taking payment
 
 Create one [Stripe payment link](https://dashboard.stripe.com/payment-links) for each deposit amount and paste it into

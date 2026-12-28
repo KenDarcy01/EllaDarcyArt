@@ -1,6 +1,7 @@
 import { supabase, PHOTO_BUCKET } from './supabase.js';
 import { el, euro } from './dom.js';
 import { describe } from './invoice.js';
+import { photosDue, KEEP_PHOTOS_MONTHS } from './retention.js';
 import { businessForm, invoiceActions, invoicePanel } from './invoice-panel.js';
 
 const STATUSES = {
@@ -207,6 +208,47 @@ function makeCard(order) {
     }
   }, "Couldn't open the photos. They may not have arrived with the order."));
 
+  // Customers are told their photos go three months after the order is finished.
+  const tidy = el('div', { class: 'tidy', hidden: true });
+  let photoCheck = 'not due'; // then 'checking', 'due' or 'gone'
+  const photosGone = () => {
+    photoCheck = 'gone';
+    photos.replaceChildren();
+    photoButton.remove();
+    tidy.replaceChildren(el('p', { class: 'hint' }, "The customer's photos have been deleted."));
+    tidy.hidden = false;
+  };
+  const checkPhotos = (latest) => {
+    if (photoCheck !== 'not due' || !photosDue(latest)) return;
+    photoCheck = 'checking';
+    attempt(async () => {
+      if ((await listPhotos(order.id)).length === 0) return photosGone();
+      photoCheck = 'due';
+      const clear = el('button', { class: 'quiet danger', type: 'button' }, 'Delete photos');
+      let sure = false;
+      clear.addEventListener('click', () => {
+        if (!sure) {
+          sure = true;
+          clear.textContent = 'Delete these photos for good?';
+          setTimeout(() => { sure = false; clear.textContent = 'Delete photos'; }, 5000);
+          return;
+        }
+        attempt(async () => {
+          const paths = await listPhotos(order.id);
+          if (paths.length) check(await supabase.storage.from(PHOTO_BUCKET).remove(paths));
+          photosGone();
+        }, "The photos weren't deleted. Check your connection and try again.");
+      });
+      tidy.replaceChildren(
+        el('p', {}, `This order finished more than ${KEEP_PHOTOS_MONTHS} months ago, so the customer's photos are due to be deleted.`),
+        clear);
+      tidy.hidden = false;
+    }, "Couldn't check whether this order's photos are due to be deleted.").then(() => {
+      if (photoCheck === 'checking') photoCheck = 'not due'; // it failed, so try again at the next refresh
+    });
+  };
+  checkPhotos(order);
+
   const remove = el('button', { class: 'quiet danger', type: 'button' }, 'Delete order');
   let armed = false;
   remove.addEventListener('click', () => {
@@ -246,7 +288,7 @@ function makeCard(order) {
       el('label', { class: 'check' }, deposit, el('span', {}, 'Deposit paid')),
       el('label', { class: 'check' }, balance, el('span', {}, 'Balance paid'))),
     invoicing.node,
-    photoButton, photos,
+    photoButton, photos, tidy,
     el('label', { class: 'field' }, el('span', { class: 'label' }, 'Your notes'), notes),
     problem, remove);
 
@@ -258,6 +300,7 @@ function makeCard(order) {
       balance.checked = latest.balance_paid;
       if (document.activeElement !== notes) notes.value = latest.artist_notes;
       invoicing.refresh(invoice);
+      checkPhotos(latest);
     },
   };
 }

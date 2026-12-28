@@ -14,6 +14,13 @@ export async function saveOrder(reference, order, photoCount) {
   if (error && error.code !== '23505') throw error;
 }
 
+// Emails Ella that an order has come in. The customer doesn't depend on it, and
+// each order is only announced once, so it is safe to call more than once.
+export function announceOrder(reference) {
+  supabase.functions.invoke('eda-order-alert', { body: { id: reference } })
+    .then(({ error }) => { if (error) console.error(error); }, console.error);
+}
+
 // Safe to call again after a failure: photos that already arrived are skipped.
 export async function sendPhotos(reference, images) {
   const results = await Promise.all(images.map(async (image, index) => {
