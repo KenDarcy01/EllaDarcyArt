@@ -4,6 +4,8 @@ A one-page site for ordering pet portraits, linked from Instagram, plus a privat
 
 - `/` gallery, prices and order form
 - `/orders/` private tracker: orders, photos, status, deposit and balance
+- `/guide/` how orders work, written for Ella. Nothing links to it and search engines skip it, but anyone with the address
+  can open it. When a button or step in `/orders/` changes, update it and its pictures in `public/guide/`
 - `/privacy/` what is collected and why
 
 The site is hosted on Firebase Hosting. Orders, photos and the tracker's sign-in are in the shared Supabase project
