@@ -69,5 +69,8 @@ Deno.serve(async (request: Request) => {
     await db.from('eda_orders').update({ alerted_at: null }).eq('id', id);
     return answer({ error: 'The email service did not take the email' }, 502);
   }
+  // Resend's id for the email, so that it can be looked up there if it doesn't arrive.
+  const receipt = await sent.json().catch(() => ({}));
+  console.log(`Order alert for ${order.id} accepted by Resend as ${receipt?.id ?? 'unknown'}`);
   return answer({ sent: true });
 });
