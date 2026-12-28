@@ -21,12 +21,12 @@ export function phoneKind({ userAgent: ua, maxTouchPoints = 0 }) {
 const b = (text) => el('strong', {}, text);
 const STEPS = {
   'apple-safari': () => [
-    ['Tap ', b('⋯'), ' next to the address, then ', b('Share'), '. If you can see the share symbol (a square with an arrow), tap that instead.'],
+    ['Tap ', b('⋯'), ' by the address, then ', b('Share'), '. No ', b('⋯'), '? Tap the square with an arrow.'],
     ['Scroll down and tap ', b('Add to Home Screen'), '.'],
     ['Keep ', b('Open as Web App'), ' on if you see it, and tap ', b('Add'), '.'],
   ],
   'apple-other': () => [
-    ['Tap the share symbol (a square with an arrow) by the address or in the menu.'],
+    ['Tap the square with an arrow, by the address or in the menu.'],
     ['Scroll down and tap ', b('Add to Home Screen'), '.'],
     ['Tap ', b('Add'), '.'],
   ],
@@ -65,39 +65,33 @@ export function offerInstall() {
   const closed = recall();
   if (!kind || closed === 'installed' || Date.now() - Number(closed ?? 0) < QUIET_DAYS * 86_400_000) return;
 
-  const steps = el('ol', { hidden: true }, ...STEPS[kind]().map((step) => el('li', {}, ...step)));
-  const show = el('button', { class: 'button', type: 'button', 'aria-expanded': 'false' }, 'Show me how');
+  const steps = el('ol', {}, ...STEPS[kind]().map((step) => el('li', {}, ...step)));
+  const add = el('button', { class: 'button', type: 'button', hidden: true }, 'Add it');
   const close = el('button', { class: 'quiet', type: 'button' }, 'Not now');
   const banner = el('aside', { class: 'install', 'aria-label': 'Add to home screen' },
     el('img', { src: '/apple-touch-icon.png', alt: '', width: 48, height: 48 }),
     el('p', {}, b('Open your orders in one tap'), ' Add this page to your home screen.'),
-    steps, el('div', { class: 'step-actions' }, show, close));
+    steps, el('div', { class: 'step-actions' }, add, close));
 
-  let prompt = null; // Android's own install question, when the browser offers it
   const hide = (value) => {
     remember(value);
     banner.remove();
     document.body.classList.remove('has-install');
   };
-  show.addEventListener('click', async () => {
-    if (prompt) {
-      const asking = prompt;
-      prompt = null; // it can only be used once
-      show.textContent = 'Show me how';
-      asking.prompt();
-      if ((await asking.userChoice).outcome === 'accepted') hide('installed');
-      return;
-    }
-    steps.hidden = false;
-    show.hidden = true;
-    close.textContent = 'Close';
-  });
   close.addEventListener('click', () => hide(String(Date.now())));
+
+  // When the browser offers its own install question, one button replaces the steps.
+  let prompt = null;
+  const useButton = (on) => { add.hidden = !on; steps.hidden = on; };
   addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
-    if (!steps.hidden) return; // she is already following the steps
     prompt = event;
-    show.textContent = 'Add it';
+    useButton(true);
+  });
+  add.addEventListener('click', async () => {
+    prompt.prompt(); // it can only be used once
+    if ((await prompt.userChoice).outcome === 'accepted') hide('installed');
+    else useButton(false);
   });
   addEventListener('appinstalled', () => hide('installed'));
 
