@@ -226,6 +226,14 @@ footer p { margin: 0; }
 .closed { margin: 1rem 0; padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--tint); }
 .amounts .label { font-size: 0.875rem; white-space: nowrap; }
 .amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; align-items: end; }
+.install { position: fixed; z-index: 5; inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 48px 1fr; gap: 0.6rem 0.9rem; align-items: center; max-width: 30rem; margin-inline: auto; padding: 0.9rem 1rem; border: 2.5px solid var(--graphite); border-radius: 8px 14px 6px 16px; background: #fff; box-shadow: 0 4px 20px rgba(38, 38, 43, 0.25); }
+.install img { border-radius: 11px; }
+.install p { margin: 0; line-height: 1.4; }
+.install p strong { display: block; }
+.install ol, .install .step-actions { grid-column: 1 / -1; }
+.install ol { display: grid; gap: 0.4rem; margin: 0; padding-left: 1.5rem; list-style: decimal; }
+.install .button { padding: 0.5rem 1.1rem; font-size: 1.05rem; }
+.has-install .tracker { padding-bottom: 14rem; }
 .fold { margin-top: 1.75rem; padding: 0.9rem 1.25rem; border: 2.5px solid var(--graphite); border-radius: 8px 14px 6px 16px; background: #fff; }
 .fold summary { font: 800 1.3rem var(--hand); cursor: pointer; }
 .fold form { max-width: 32rem; margin-top: 1rem; }

@@ -3,6 +3,7 @@ import { el, euro } from './dom.js';
 import { describe } from './invoice.js';
 import { businessForm, pdfButton, preparePdf } from './invoice-panel.js';
 import { makeCard } from './order-card.js';
+import { offerInstall } from './install.js';
 
 const DONE = ['posted', 'cancelled'];
 const FILTERS = { open: 'Open orders', posted: 'Posted', cancelled: 'Cancelled', all: 'All orders' };
@@ -22,6 +23,8 @@ const invoiceRows = new Map(); // invoice number to its row, for the same reason
 
 $('#filter').append(...Object.entries(FILTERS).map(([value, label]) => el('option', { value }, label)));
 $('#filter').addEventListener('change', show);
+
+offerInstall();
 
 supabase.auth.onAuthStateChange((_event, session) => {
   const email = session?.user.email ?? null;
