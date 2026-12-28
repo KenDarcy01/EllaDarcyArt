@@ -16,7 +16,11 @@ function allSteps(order, invoice) {
     title: 'Confirm the price', id: 'confirm', doneTitle: 'Price confirmed, invoice sent', when: invoice?.issued_on,
     done: Boolean(invoice) && (order.status !== 'new' || order.deposit_paid || order.balance_paid), undo: { status: 'new' },
   };
-  const received = { id: 'received', title: 'Order received', doneTitle: 'Order received', when: order.created_at, done: true };
+  const received = {
+    id: 'received', title: 'Order received', doneTitle: 'Order received and checked', when: order.created_at,
+    done: order.details_checked || order.status !== 'new' || order.deposit_paid || order.balance_paid,
+    undo: { details_checked: false, status: 'new' },
+  };
   const post = { id: 'post', title: 'Post it', doneTitle: 'Posted', when: order.done_at, done: order.status === 'posted', undo: { status: 'finished' } };
 
   if (info?.deposit === 0) { // everything is paid before painting
@@ -45,7 +49,7 @@ export function timeline(order, invoice) {
   return {
     steps: steps.map((step, index) => ({ ...step, state: index < current ? 'done' : index === current ? 'now' : 'later' })),
     current: steps[current]?.id ?? null,
-    undo: current > 1 ? steps[current - 1].undo : null,
+    undo: current > 0 ? steps[current - 1].undo : null,
   };
 }
 
@@ -54,6 +58,7 @@ const ORDER = ['new', 'accepted', 'drawing', 'finished', 'posted'];
 const atLeast = (order, status) => (ORDER.indexOf(order.status) < ORDER.indexOf(status) ? { status } : {});
 
 export const finish = {
+  received: () => ({ details_checked: true }),
   confirm: (order) => atLeast(order, 'accepted'),
   deposit: (order) => ({ deposit_paid: true, ...atLeast(order, 'drawing') }),
   paint: (order) => atLeast(order, 'finished'),

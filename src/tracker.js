@@ -3,21 +3,28 @@ import { el, euro } from './dom.js';
 import { describe } from './invoice.js';
 import { businessForm, pdfButton, preparePdf } from './invoice-panel.js';
 import { makeCard } from './order-card.js';
+import { offerInstall } from './install.js';
 
 const DONE = ['posted', 'cancelled'];
 const FILTERS = { open: 'Open orders', posted: 'Posted', cancelled: 'Cancelled', all: 'All orders' };
 
 const $ = (selector) => document.querySelector(selector);
-const say = (text) => { $('#message').textContent = text; };
+const say = (text, failed = false) => {
+  $('#message').textContent = text;
+  $('#reload').hidden = !failed; // opened from the home screen, the page has no reload button of its own
+};
+$('#reload').addEventListener('click', () => location.reload());
 
 let orders = [];
 let invoices = [];
 let signedInAs = null;
-const cards = new Map(); // order id to its card, so typing and open photos survive updates
+const cards = new Map(); // order id to its card, so typing and loaded photos survive updates
 const invoiceRows = new Map(); // invoice number to its row, for the same reason
 
 $('#filter').append(...Object.entries(FILTERS).map(([value, label]) => el('option', { value }, label)));
 $('#filter').addEventListener('change', show);
+
+offerInstall();
 
 supabase.auth.onAuthStateChange((_event, session) => {
   const email = session?.user.email ?? null;
@@ -62,7 +69,7 @@ async function start() {
   const { data: isAdmin, error } = await supabase.rpc('eda_is_admin');
   if (error) {
     console.error(error);
-    return say("Couldn't load orders. Reload the page to try again.");
+    return say("Couldn't load orders. Check your connection.", true);
   }
   if (!isAdmin) return say(`${signedInAs} doesn't have access to orders. Sign out and use another account, or ask for this one to be added.`);
   $('#business').replaceChildren(businessForm());
@@ -79,7 +86,7 @@ async function load() {
   if (email !== signedInAs) return;
   if (error || made.error) {
     console.error(error ?? made.error);
-    return say("Couldn't load the latest orders. Reload the page to try again.");
+    return say("Couldn't load the latest orders. Check your connection.", true);
   }
   orders = data;
   invoices = made.data;

@@ -42,9 +42,13 @@ The look is "Sketchbook": dotted paper, pencil yellow `#F7C331`, graphite `#2626
 
 ## Orders and invoices
 
-Each order in `/orders/` is a timeline of steps with one main button for the step it is on: confirm the price, get the
-deposit, paint, ask for the balance, get the balance, post. The step is worked out in `src/steps.js` from what is saved on
-the order and its invoice. "More options" on an order goes back a step, changes the invoice, or cancels or deletes the order.
+Each order in `/orders/` is a timeline of steps with one main button for the step it is on: check the photo and details,
+confirm the price, get the deposit, paint, ask for the balance, get the balance, post. The step is worked out in
+`src/steps.js` from what is saved on the order and its invoice. "More options" on an order goes back a step, changes the
+invoice, or cancels or deletes the order.
+
+The page can be added to a phone's home screen (`public/orders/app.webmanifest`, for `/orders/` only). It has no service
+worker on purpose, so nothing about customers is stored for offline use and an update can't leave old files behind. On a phone, a banner shows how to add it (`src/install.js`).
 
 - One numbered invoice (EA-1001 onwards) covers the whole order. It asks for the deposit, then the balance, and becomes
   the receipt once both are paid. With a deposit of 0 it asks for one payment, before painting.

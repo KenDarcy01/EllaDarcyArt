@@ -6,6 +6,12 @@
     <meta name="robots" content="noindex" />
     <title>Orders: Ella’s Art</title>
     <link rel="icon" href="/logo-mark.svg" type="image/svg+xml" />
+    <!-- Lets the artist add this page to her phone's home screen. There is no offline copy, on purpose:
+         customers' details and photos stay off the phone, and she always gets the latest version. -->
+    <link rel="manifest" href="/orders/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Ella’s Art" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -15,6 +21,7 @@
         <button class="quiet" id="sign-out" hidden>Sign out</button>
       </header>
       <p id="message" role="status">Loading…</p>
+      <button class="quiet" id="reload" type="button" hidden>Try again</button>
       <form id="sign-in" hidden>
         <div class="field">
           <label for="email">Email</label>
