@@ -1,4 +1,4 @@
-// What an invoice says at each stage, shared by the tracker, the PDF and the email.
+// What an invoice says at each stage, shared by the tracker and the PDF.
 import { site } from './config.js';
 
 export const money = (amount) =>
@@ -54,28 +54,4 @@ export function noteFor(invoice) {
   const ready = invoice.ready_on
     ? `It should be ready around ${longDate(invoice.ready_on, { day: 'numeric', month: 'long' })}.` : '';
   return [invoice.note, ready].filter(Boolean).join('\n');
-}
-
-// A first draft for the email. The artist reads it, changes it and attaches the PDF.
-export function emailDraft(invoice) {
-  const { number, stage, due, balance, deposit, dueLabel } = describe(invoice);
-  const lines = {
-    deposit: [
-      `Thank you for your order! I'd love to paint ${invoice.pet_names}.`,
-      ...(invoice.ready_on ? [`It should be ready around ${longDate(invoice.ready_on)}.`] : []),
-      `Your invoice is attached. The ${money(deposit)} deposit books your place, and the other ${money(balance)} is due when the portrait is finished.`,
-    ],
-    balance: [
-      ...(deposit > 0 ? [`Your portrait of ${invoice.pet_names} is finished!`] : [`Thank you for your order! I'd love to paint ${invoice.pet_names}.`]),
-      `Your invoice is attached. The ${dueLabel} is ${money(due)}, and I'll post the portrait once it's paid.`,
-    ],
-    paid: [`Thank you! Your payment has arrived and your receipt is attached.`],
-    cancelled: [`Your order has been cancelled.`],
-  }[stage];
-  if (due > 0 && invoice.pay_link) lines.push(`Pay by card here: ${invoice.pay_link}`);
-  if (due > 0 && invoice.payment_details) lines.push(`How to pay:\n${invoice.payment_details}`);
-
-  const subject = `${stage === 'paid' ? 'Receipt' : 'Invoice'} ${number} from ${site.name}`;
-  const body = [`Hi ${invoice.customer_name},`, ...lines, `Any questions, just reply.\n${site.artist}`].join('\n\n');
-  return `mailto:${encodeURIComponent(invoice.customer_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replaceAll('\n', '\r\n'))}`;
 }

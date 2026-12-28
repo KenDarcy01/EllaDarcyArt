@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
-import { describe, emailDraft } from '../src/invoice.js';
+import { describe } from '../src/invoice.js';
 import { drawInvoice } from '../src/invoice-pdf.js';
 
 const invoice = {
@@ -44,12 +44,6 @@ test('without a deposit there is one payment', () => {
 
 test('nothing is due on a cancelled invoice', () => {
   assert.equal(at({ cancelled: true }).due, 0);
-  assert.doesNotMatch(emailDraft({ ...invoice, cancelled: true }), /example.com%2Fpay/);
-});
-
-test('customer text cannot add headers to the email', () => {
-  const link = new URL(emailDraft({ ...invoice, customer_email: 'a@b.c?bcc=x@y.z', pet_names: 'Rex&bcc=x@y.z' }));
-  assert.deepEqual([...link.searchParams.keys()], ['subject', 'body']);
 });
 
 test('a one-page PDF is made at every stage and for awkward text', async () => {
