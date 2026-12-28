@@ -54,11 +54,18 @@ export const sizes = [
 // The photo and finished portrait compared at the top of the page.
 // Put both files in public/gallery/, cropped to the same shape (4:5 works best).
 export const comparison = {
-  photo: '', // e.g. 'biscuit-photo.jpg'
-  portrait: '', // e.g. 'biscuit-portrait.jpg'
-  petName: '',
+  photo: 'terrier-photo.jpg', // the owner agreed to this photo being shown
+  portrait: 'terrier-lilac.jpg',
+  petName: '', // e.g. 'Biscuit'
 };
 
 // Finished portraits. Put the files in public/gallery/.
 // e.g. { file: 'biscuit.jpg', alt: 'Portrait of Biscuit, a brown spaniel', caption: 'Biscuit' }
-export const gallery = [];
+export const gallery = [
+  { file: 'spaniel.jpg', alt: 'Portrait of a brown and white spaniel on a grey background', caption: '' },
+  { file: 'schnauzer-pink.jpg', alt: 'Portrait of a grey schnauzer with its tongue out, on a pink background', caption: '' },
+  { file: 'terrier-bobble-hat.jpg', alt: 'Portrait of a terrier wearing a red bobble hat', caption: '' },
+  { file: 'collie-green.jpg', alt: 'Portrait of a smiling black and white collie on a green background', caption: '' },
+  { file: 'labrador-blue.jpg', alt: 'Portrait of a golden labrador on a pale blue background', caption: '' },
+  { file: 'terrier-grey.jpg', alt: 'Portrait of a terrier with big ears on a grey background', caption: '' },
+];
