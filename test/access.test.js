@@ -200,8 +200,10 @@ test('ticking payments dates the invoice, and a paid invoice is final', async ()
 test('the site keeps its own dates on an order, and nobody else can set them', async () => {
   await refused(order(visitor, { alerted_at: '2027-01-01' }));
   await refused(order(visitor, { done_at: '2027-01-01' }));
+  await refused(order(visitor, { confirmed_at: '2027-01-01' }));
   await order();
   await refused(admin("update public.eda_orders set alerted_at = now()"));
+  await refused(admin("update public.eda_orders set confirmed_at = now()"));
   await refused(admin("update public.eda_orders set done_at = now() - interval '1 year'"));
 
   const doneAt = async () => (await admin('select done_at from public.eda_orders')).rows[0].done_at;

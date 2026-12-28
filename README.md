@@ -59,18 +59,27 @@ The fonts in `src/fonts` are DM Sans and Shantell Sans (SIL Open Font License), 
 ## New order emails
 
 When an order comes in, the order form calls the `eda-order-alert` function in Supabase (its code is in
-`supabase/functions/eda-order-alert/`), which emails orders@elladarcy.art. The email gives the order number, pet names and
-size, with a link to `/orders/`. It leaves out the customer's name, email and address. Customers are never emailed
-automatically.
+`supabase/functions/eda-order-alert/`). It sends two emails, both in the site's look, with a plain-text copy for email
+apps that want one:
 
-It sends through [Resend](https://resend.com), using the account this Supabase project already has for another app: the
-`RESEND_API_KEY` secret. The email comes from orders@elladarcy.art, which is verified in that account. The function only
-reads that secret. If Resend refuses an email, the reason is in the function's logs in Supabase.
+- **To Ella**, at orders@elladarcy.art: the order number, pet names and size, with a button that opens `/orders/`. It
+  leaves out the customer's name, email and address.
+- **To the customer**, from hello@elladarcy.art: a short "your request has arrived" note with their order number. It
+  promises nothing about price or date. Ella confirms those herself.
 
-Optional secrets, set under Edge Functions, then Secrets (never in this repository): `EDA_ALERT_FROM` (who the email is
-from), `EDA_ALERT_TO` (who
-gets it), `EDA_TRACKER_URL` (the link in it) and `EDA_RESEND_API_KEY` (a
-separate key just for this).
+The customer's email goes to whatever address was typed into a public form, so it is kept tight: the wording is fixed,
+what the customer typed is cut down to plain words (no links or numbers), it goes once per order and only after all the
+photos have arrived, and one address gets at most three a day. If it can't be sent, the order and Ella's email still go
+through, and Ella's email says whether the customer was told.
+
+Both go through [Resend](https://resend.com), using the account this Supabase project already has for another app: the
+`RESEND_API_KEY` secret. elladarcy.art is verified in that account. The function only reads that secret. If Resend
+refuses an email, the reason is in the function's logs in Supabase. The picture at the top of the emails is
+`public/email-header.png`, served from the site.
+
+Optional secrets, set under Edge Functions, then Secrets (never in this repository): `EDA_ALERT_TO` (who gets Ella's
+email), `EDA_ALERT_FROM` and `EDA_CONFIRM_FROM` (who each email is from), `EDA_TRACKER_URL` (the link in Ella's email)
+and `EDA_RESEND_API_KEY` (a separate key just for this).
 
 ## Customers' photos
 

@@ -196,7 +196,7 @@ function showThanks(reference, order, { price, depositLink }) {
       el('p', {}, el('a', { class: 'button', href: url.href }, `Pay ${euro(depositFor(price))} deposit`)),
     );
   } else {
-    parts.push(el('p', {}, `${site.artist} will email you at ${order.email} to confirm your order, with an invoice for the deposit.`));
+    parts.push(el('p', {}, `An email is on its way to ${order.email} to say your request arrived. If you can't see it, check your spam folder. ${site.artist} will then email you herself to confirm the price and finish date, with an invoice for the deposit.`));
   }
   if (site.instagram) {
     parts.push(el('p', {}, 'Any questions? ',
