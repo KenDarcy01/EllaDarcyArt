@@ -31,6 +31,7 @@
 .later p { max-width: 38rem; }
 
 .with-shot { display: grid; gap: 1.5rem; align-items: start; }
+.shots { display: grid; gap: 1.25rem; }
 .shot { margin: 0; }
 .shot img { width: 100%; max-width: 21rem; height: auto; border: 2.5px solid var(--graphite); border-radius: 0.75rem; }
 .answers .fold { margin-top: 0.75rem; }
