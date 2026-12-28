@@ -61,7 +61,7 @@ Deno.serve(async (request: Request) => {
     body: JSON.stringify(alertEmail(order, {
       to: Deno.env.get('EDA_ALERT_TO') ?? 'orders@elladarcy.art',
       from,
-      trackerUrl: Deno.env.get('EDA_TRACKER_URL') ?? 'https://elladarcyart.web.app/orders/',
+      trackerUrl: Deno.env.get('EDA_TRACKER_URL') ?? 'https://elladarcy.art/orders/',
     })),
   }).catch((problem) => problem);
   if (!(sent instanceof Response) || !sent.ok) {

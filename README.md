@@ -66,7 +66,7 @@ reads those secrets. If Resend refuses an email, the reason is in the function's
 
 Optional secrets, set under Edge Functions, then Secrets (never in this repository): `EDA_ALERT_FROM` (who the email is
 from, for example `Ella's Art orders <orders@elladarcy.art>` once elladarcy.art is verified in Resend), `EDA_ALERT_TO` (who
-gets it), `EDA_TRACKER_URL` (the link in it, worth changing once the site is on its own domain) and `EDA_RESEND_API_KEY` (a
+gets it), `EDA_TRACKER_URL` (the link in it) and `EDA_RESEND_API_KEY` (a
 separate key just for this).
 
 ## Customers' photos
