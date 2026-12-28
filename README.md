@@ -40,13 +40,15 @@ Prices, sizes, Instagram handle, gallery and "orders closed" are all in `src/con
 
 The look is "Sketchbook": dotted paper, pencil yellow `#F7C331`, graphite `#26262B`, eraser pink `#F49FB0`, headings in Shantell Sans and text in DM Sans. The logo files are in `brand/` as SVG, with the lettering already turned into shapes, so they look the same on any computer.
 
-## Invoices
+## Orders and invoices
 
-Each order in `/orders/` has a **Make invoice** button. It asks for the price, postage, deposit, date and a note, gives the
-invoice the next number (EA-1001 onwards) and makes a PDF to share or download. The artist sends it herself.
+Each order in `/orders/` is a timeline of steps with one main button for the step it is on: confirm the price, get the
+deposit, paint, ask for the balance, get the balance, post. The step is worked out in `src/steps.js` from what is saved on
+the order and its invoice. "More options" on an order goes back a step, changes the invoice, or cancels or deletes the order.
 
-- One invoice covers the whole order. It asks for the deposit first. After "Deposit paid" is ticked it asks for the
-  balance, and after "Balance paid" it becomes the receipt. Make a new PDF at each step.
+- One numbered invoice (EA-1001 onwards) covers the whole order. It asks for the deposit, then the balance, and becomes
+  the receipt once both are paid. With a deposit of 0 it asks for one payment, before painting.
+- The artist shares or downloads the PDF and emails it herself. Nothing is sent automatically.
 - Her legal name, address and bank details go in "Your details for invoices" at the bottom of `/orders/`. They are kept
   in the database and must never be added to this repository, which is public.
 - Invoices stay under "All invoices" when an order is deleted, because tax records have to be kept.
@@ -79,7 +81,7 @@ also deletes its photos.
 ## Taking payment
 
 Customers pay from the payment details on their invoice: half as a deposit, the rest once they have seen the finished
-portrait. The site itself takes no payments. Tick "Deposit paid" and "Balance paid" in the tracker by hand.
+portrait. The site itself takes no payments. The artist presses "Deposit received" and "Balance received" in the tracker when the money arrives.
 
 Card payments are optional and not set up. To add them, create a payment link (for example a
 [Stripe payment link](https://dashboard.stripe.com/payment-links)) for each deposit amount and paste it into `depositLinks`

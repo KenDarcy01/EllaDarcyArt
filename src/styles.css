@@ -174,27 +174,48 @@ footer p { margin: 0; }
 #sign-in { max-width: 24rem; }
 .filter { max-width: 16rem; }
 .orders { display: grid; gap: 1.25rem; align-items: start; }
-.order-card { min-width: 0; padding: 1.25rem; border: 2.5px solid var(--graphite); border-radius: 8px 14px 6px 16px; background: #fff; }
-.order-top { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-.order-top > div { min-width: 0; overflow-wrap: anywhere; }
-.order-top h2 { font-size: 1.5rem; margin: 0 0 0.25rem; }
-.order-top h2::after { content: none; }
-.order-top select { width: auto; flex: none; }
+.order-card { min-width: 0; overflow-wrap: anywhere; padding: 1.25rem; border: 2.5px solid var(--graphite); border-radius: 8px 14px 6px 16px; background: #fff; }
+.order-card > h2 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+.order-card > h2::after { content: none; }
 .order-card dl { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.4rem 0.75rem; margin: 1rem 0; }
 .order-card dt { color: var(--muted); font-size: 0.9375rem; }
 .order-card dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.paid { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .tracker-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
 .tracker-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .danger { color: var(--red); }
 .tidy { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 2px dashed var(--rule); border-radius: 0.5rem; }
 .tidy p { margin: 0; }
 .order-card .button { padding: 0.6rem 1.25rem; font-size: 1.1rem; }
-.invoice { margin: 0.25rem 0 1rem; padding-block: 1rem; border-block: 2px dashed var(--rule); }
-.invoice h3 { margin-bottom: 0.35rem; }
-.invoice p { margin-bottom: 0.5rem; }
-.invoice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
-.invoice form { margin-top: 1rem; }
+
+/* The steps of an order. The line joins the circles, and stops at the last one. */
+.timeline { margin: 1.25rem 0 0.5rem; }
+.timeline > li { position: relative; padding: 0 0 1.1rem 2.75rem; }
+.timeline > li:not(:last-child)::before { content: ''; position: absolute; top: 2rem; bottom: 0; left: 0.93rem; border-left: 2.5px solid var(--graphite); }
+.timeline > .later::before, .timeline > .now::before { border-left: 2.5px dashed var(--rule) !important; }
+.timeline .dot { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border: 2.5px solid var(--graphite); border-radius: 50%; background: #fff; font: 800 1rem/1 var(--hand); }
+.timeline .done .dot { background: var(--graphite); color: #fff; }
+.timeline .now .dot { background: var(--pencil); }
+.timeline .later .dot { border-color: var(--rule); color: var(--muted); }
+.timeline h3 { padding-top: 0.2rem; font-size: 1.15rem; }
+.timeline .done h3, .timeline .later h3 { font: 500 1rem/1.6 'DM Sans', sans-serif; }
+.timeline .later h3 { color: var(--muted); }
+.timeline h3 small { color: var(--muted); font-weight: 400; font-size: 0.9375rem; white-space: nowrap; }
+.timeline .now h3 { font-size: 1.35rem; }
+.step-body { margin-top: 0.4rem; }
+.step-body > p { margin-bottom: 0.75rem; overflow-wrap: anywhere; }
+.send p { margin-bottom: 0.75rem; }
+.step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem; }
+.post-to { padding: 0.6rem 0.9rem; border-radius: 0.5rem; background: var(--tint); white-space: pre-line; }
+.invoice-form { margin-top: 0.75rem; }
+.extra { margin-bottom: 1.35rem; }
+.extra summary, .part summary { font-weight: 700; cursor: pointer; }
+.extra[open] summary { margin-bottom: 0.75rem; }
+.part { padding-block: 0.75rem; border-top: 2px dashed var(--rule); }
+.part:last-of-type { padding-bottom: 0; }
+.part[open] summary { margin-bottom: 0.5rem; }
+.part-actions { display: grid; justify-items: start; }
+.closed { margin: 1rem 0; padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--tint); }
+.amounts .label { font-size: 0.875rem; white-space: nowrap; }
 .amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; align-items: end; }
 .fold { margin-top: 1.75rem; padding: 0.9rem 1.25rem; border: 2.5px solid var(--graphite); border-radius: 8px 14px 6px 16px; background: #fff; }
 .fold summary { font: 800 1.3rem var(--hand); cursor: pointer; }
