@@ -61,11 +61,11 @@ size, with a link to `/orders/`. It leaves out the customer's name, email and ad
 automatically.
 
 It sends through [Resend](https://resend.com), using the account this Supabase project already has for another app: the
-`RESEND_API_KEY` secret, and a sender address on that account's existing domain (`INBOUND_EMAIL_DOMAIN`). The function only
-reads those secrets. If Resend refuses an email, the reason is in the function's logs in Supabase.
+`RESEND_API_KEY` secret. The email comes from orders@elladarcy.art, which is verified in that account. The function only
+reads that secret. If Resend refuses an email, the reason is in the function's logs in Supabase.
 
 Optional secrets, set under Edge Functions, then Secrets (never in this repository): `EDA_ALERT_FROM` (who the email is
-from, for example `Ella's Art orders <orders@elladarcy.art>` once elladarcy.art is verified in Resend), `EDA_ALERT_TO` (who
+from), `EDA_ALERT_TO` (who
 gets it), `EDA_TRACKER_URL` (the link in it) and `EDA_RESEND_API_KEY` (a
 separate key just for this).
 
